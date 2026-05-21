@@ -4,6 +4,7 @@
 hbw(dl) inference model.
 """
 
+from hbw.ml.derived.ml_dl_trih import input_features
 import law
 from columnflow.util import DotDict
 import hbw.inference.constants as const  # noqa
@@ -47,8 +48,52 @@ config_categories = DotDict({
         "sr__4b__ml_tthh",
         "sr__4b__ml_hhh_signal",
     ],
+    "v0": [
+        "sr__resolved__2b__ml_tt_ml",
+        "sr__resolved__2b__ml_tth",
+        "sr__resolved__2b__ml_tthh_4b",
+        "sr__resolved__2b__ml_hhh_signal",
+        "sr__resolved__3b__ml_tt_ml",
+        "sr__resolved__3b__ml_tth",
+        "sr__resolved__3b__ml_tthh_4b",
+        "sr__resolved__3b__ml_hhh_signal",
+        "sr__resolved__4b__ml_tt_ml",
+        "sr__resolved__4b__ml_tth",
+        "sr__resolved__4b__ml_tthh_4b",
+        "sr__resolved__4b__ml_hhh_signal",
+    ],
+    "test_2b_1l": [
+        "sr__resolved__2b_1l__ml_tt_ml",
+        "sr__resolved__2b_1l__ml_st",
+        "sr__resolved__2b_1l__ml_dy",
+        "sr__resolved__2b_1l__ml_tth",
+        "sr__resolved__2b_1l__ml_tthh_4b",
+        "sr__resolved__2b_1l__ml_hhh_signal",
+    ],
+    "test_1b_1tb": [
+        "sr__resolved__1b_1tb__ml_tt_ml",
+        "sr__resolved__1b_1tb__ml_st",
+        "sr__resolved__1b_1tb__ml_dy",
+        "sr__resolved__1b_1tb__ml_tth",
+        "sr__resolved__1b_1tb__ml_tthh_4b",
+        "sr__resolved__1b_1tb__ml_hhh_signal",
+    ],
+    "bcats": [
+        "sr__2b",
+        "sr__3b",
+        "sr__4b",
+    ],
     "boosted": [
-        "sr__boosted_glo",
+        "sr__boosted",
+        "sr__boosted__ml_hhh_signal",
+    ],
+    "boosted_low": [
+        "sr__boosted_low",
+        "sr__boosted_low__ml_hhh_signal",
+    ],
+    "boosted_loose": [
+        "sr__boosted_loose",
+        "sr__boosted_loose__ml_hhh_signal",
     ],
 })
 
@@ -279,7 +324,6 @@ processes_dict = {
     "v0": [*backgrounds_v0, *hhhprocs],
 }
 
-from hbw.ml.derived.ml_dl_trih import input_features
 mli_inputs = input_features.expanded_hhh_inputs
 
 

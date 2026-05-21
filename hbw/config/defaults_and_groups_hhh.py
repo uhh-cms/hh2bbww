@@ -29,11 +29,14 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
         "dl7": ["hh_vbf_hbb_hvv2l2nu_kvm0p962_k2v0p959_klm1p43", "other", "h", "ttv", "vv", "w_lnu", "dy", "st", "tt"],  # noqa: E501
     }
     for proc, datasets in config_inst.x.dataset_names.items():
-        remove_generator = lambda x: x.replace("_powheg", "").replace("_madgraph", "").replace("_amcatnlo", "").replace("_pythia8", "").replace("4f_", "")  # noqa: E501
-        config_inst.x.process_groups[f"datasets_{proc}"] = [remove_generator(dataset) for dataset in datasets]
+        def remove_generator(x):
+            return x.replace("_powheg", "").replace("_madgraph", "").replace("_amcatnlo", "").replace("_pythia8", "").replace("4f_", "")  # noqa: E501
+        config_inst.x.process_groups[f"datasets_{proc}"] = [
+            remove_generator(dataset) for dataset in datasets]
 
     for group in ("dl20", "dl0", "dl1", "dl3"):  # noqa: E501
-        config_inst.x.process_groups[f"d{group}"] = ["data"] + config_inst.x.process_groups[group]
+        config_inst.x.process_groups[f"d{group}"] = [
+            "data"] + config_inst.x.process_groups[group]
 
     # category groups for conveniently looping over certain categories
     # (used during plotting and for rebinning)
@@ -55,6 +58,7 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
             "sr__{resolved,resolved_glo}__4b__ml_{tt,st,dy,h,hh_bkg,tthh_4b,tthh,,ttbb_custom,tt_ml,hh_custom,tth}",
         ]),
         "tt_bkg": bracket_expansion(["sr__3b__ml_tt_custom"]),
+
     }
 
     # variable groups for conveniently looping over certain variables
@@ -81,7 +85,8 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
             "cms_label": f"{cms_label}",
             "yscale": "log",
             "hide_signal_errors": True,
-            "lumi": "62",  # NOTE: hard-coded for now (to be removed/changed when running on other years)
+            # NOTE: hard-coded for now (to be removed/changed when running on other years)
+            "lumi": "62",
             "magnitudes": 5.5,
         },
         "more_legend": {
@@ -112,8 +117,11 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
         "hhh_sr": 10,
     }
 
-    is_signal_hhh = lambda proc_name: "hhh_4b2w_2l2nu_c30_d40" in proc_name
-    is_background_hhh = lambda proc_name: ("hhh" not in proc_name)
+    def is_signal_hhh(proc_name):
+        return "hhh_4b2w_2l2nu_c30_d40" in proc_name
+
+    def is_background_hhh(proc_name):
+        return ("hhh" not in proc_name)
 
     config_inst.x.inference_category_rebin_processes = {
         "hhh_sr": is_signal_hhh,

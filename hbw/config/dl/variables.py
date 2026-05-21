@@ -4,15 +4,14 @@
 Definition of variables.
 """
 
+from hbw.util import call_once_on_config
+from hbw.config.styling import default_var_binning, default_var_unit
 import order as od
 
 from columnflow.util import maybe_import
 
 np = maybe_import("numpy")
 ak = maybe_import("awkward")
-
-from hbw.config.styling import default_var_binning, default_var_unit
-from hbw.util import call_once_on_config
 
 
 @call_once_on_config()
@@ -738,7 +737,8 @@ def add_hhh_ml_variables(config: od.Config) -> None:
         for var in ["maxdr_jj", "mindr_jj"]:
             name = f"mli_{obj}_{var}"
             var_label = var.replace("dr", r"\Delta R").replace("_jj", r"_{jj}")
-            obj_label = obj.replace("btag", "b").replace("hb_candidate", "hb candidate")
+            obj_label = obj.replace("btag", "b").replace(
+                "hb_candidate", "hb candidate")
             config.add_variable(
                 name=name,
                 expression=name,
@@ -759,7 +759,8 @@ def add_hhh_ml_variables(config: od.Config) -> None:
         ]:
             name = f"mli_{obj}_{var}"
             var_label = var.replace("dr", r"\Delta R (")
-            var_label = var_label.replace("hhh", r"_{hhh}").replace("mh", r"m_{h}")
+            var_label = var_label.replace(
+                "hhh", r"_{hhh}").replace("mh", r"m_{h}")
             var_label = var_label.replace("_pt", r" p_T")
             var_label = var_label.replace("_ll", r" \ell\ell ")
             var_label = var_label.replace("_h", " h")

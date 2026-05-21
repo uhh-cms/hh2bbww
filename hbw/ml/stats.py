@@ -14,7 +14,7 @@ from columnflow.util import maybe_import
 from columnflow.ml import MLModel
 from columnflow.columnar_util import set_ak_column
 from columnflow.selection.stats import increment_stats
-from hbw.categorization.categories import catid_sr, catid_mll_low_narrow, catid_hhh_sr, catid_geq3b, catid_geq4b, catid_eq2b, catid_eq3b # noqa
+from hbw.categorization.categories import catid_sr, catid_mll_low_narrow, catid_hhh_sr, catid_geq3b, catid_geq4b, catid_eq2b, catid_eq3b  # noqa
 from hbw.categorization.categories import catid_ml_base
 from hbw.config.categories import add_categories_ml
 from hbw.util import IF_SL, IF_DL, IF_MC
@@ -81,16 +81,19 @@ def prepml(
             sr_categorizer = catid_hhh_sr
             default_hp = hhh_default
         else:
-            raise Exception(f"config {self.config_inst.name} needs either the 'is_hh' or 'is_hhh' tag")
+            raise Exception(
+                f"config {self.config_inst.name} needs either the 'is_hh' or 'is_hhh' tag")
     else:
-        raise Exception(f"config {self.config_inst.name} needs either the 'is_sl' or 'is_dl' tag")
+        raise Exception(
+            f"config {self.config_inst.name} needs either the 'is_sl' or 'is_dl' tag")
 
     if task.task_family == "cf.PrepareMLEvents":
         # pass category mask to only use events that belong to the main "signal region"
         # NOTE: we could also just require the pre_ml_cats Producer here
 
         events, mask = self[sr_categorizer](events, **kwargs)
-        logger.info(f"Select {ak.sum(mask)} from {len(events)} events for MLTraining using {sr_categorizer.cls_name}")
+        logger.info(
+            f"Select {ak.sum(mask)} from {len(events)} events for MLTraining using {sr_categorizer.cls_name}")
         events = events[mask]
 
         if self.extra_categorizer:
@@ -105,7 +108,8 @@ def prepml(
                 # events = events[mask]
                 events, _mask = self[cat_cls](events, **kwargs)
                 mask = mask & _mask if self.extra_categorizer_combination == "and" else mask | _mask
-            logger.info(f"Select {ak.sum(mask)} from {len(events)} events using Categorizer {self.extra_categorizer}")
+            logger.info(
+                f"Select {ak.sum(mask)} from {len(events)} events using Categorizer {self.extra_categorizer}")
             events = events[mask]
 
     weight_map = {
@@ -170,7 +174,8 @@ def prepml_reqs(self: Producer, task: law.Task, reqs: dict):
     from columnflow.tasks.production import ProduceColumns
     from columnflow.tasks.ml import MLEvaluation
     if self.require_producer:
-        reqs[self.require_producer] = ProduceColumns.req_other_producer(task, producer=self.require_producer)
+        reqs[self.require_producer] = ProduceColumns.req_other_producer(
+            task, producer=self.require_producer)
     if self.require_mlmodel:
         reqs[self.require_mlmodel] = MLEvaluation.req(
             task,
@@ -197,7 +202,8 @@ def prepml_init(self):
         elif self.config_inst.has_tag("is_hhh"):
             default_hp = hhh_default
         else:
-            raise Exception(f"config {self.config_inst.name} needs either the 'is_hh' or 'is_hhh' tag")
+            raise Exception(
+                f"config {self.config_inst.name} needs either the 'is_hh' or 'is_hhh' tag")
     else:
         raise Exception(f"config {self.config_inst.name} needs 'is_dl' tag")
 
@@ -205,7 +211,8 @@ def prepml_init(self):
     self.uses.add(default_hp)
     if self.require_mlmodel:
         if isinstance(self.require_mlmodel, str):
-            ml_model_inst = MLModel.get_cls(self.require_mlmodel)(self.config_inst)
+            ml_model_inst = MLModel.get_cls(
+                self.require_mlmodel)(self.config_inst)
 
         for node, _ in ml_model_inst.train_nodes.items():
             catid_ml_base.derive(
@@ -228,19 +235,31 @@ def prepml_init(self):
             self.uses.add(cat_cls)
 
 
-prepml_eq2b = prepml.derive("prepml_eq2b", cls_dict={"extra_categorizer": "catid_eq2b"})
-prepml_eq3b = prepml.derive("prepml_eq3b", cls_dict={"extra_categorizer": "catid_eq3b"})
-prepml_geq4b = prepml.derive("prepml_geq4b", cls_dict={"extra_categorizer": "catid_geq4b"})
-prepml_geq3b = prepml.derive("prepml_geq3b", cls_dict={"extra_categorizer": "catid_geq3b"})
-prepml_geq3b_boosted = prepml.derive("prepml_geq3b_boosted", cls_dict={"extra_categorizer": "catid_geq3b_boosted"})
-prepml_boosted = prepml.derive("prepml_boosted", cls_dict={"extra_categorizer": "catid_boosted"})
-prepml_met40 = prepml.derive("prepml_met40", cls_dict={"extra_categorizer": "mask_fn_met_geq40"})
-prepml_fatjet = prepml.derive("prepml_fatjet", cls_dict={"extra_categorizer": "catid_fatjet"})
-prepml_2j = prepml.derive("prepml_2j", cls_dict={"extra_categorizer": "catid_2njet"})
+prepml_eq2b = prepml.derive("prepml_eq2b", cls_dict={
+                            "extra_categorizer": "catid_eq2b"})
+prepml_eq3b = prepml.derive("prepml_eq3b", cls_dict={
+                            "extra_categorizer": "catid_eq3b"})
+prepml_geq4b = prepml.derive("prepml_geq4b", cls_dict={
+                             "extra_categorizer": "catid_geq4b"})
+prepml_geq3b = prepml.derive("prepml_geq3b", cls_dict={
+                             "extra_categorizer": "catid_geq3b"})
+prepml_geq3b_boosted = prepml.derive("prepml_geq3b_boosted", cls_dict={
+                                     "extra_categorizer": "catid_geq3b_boosted"})
+prepml_boosted = prepml.derive("prepml_boosted", cls_dict={
+                               "extra_categorizer": "catid_boosted"})
+prepml_met40 = prepml.derive("prepml_met40", cls_dict={
+                             "extra_categorizer": "mask_fn_met_geq40"})
+prepml_fatjet = prepml.derive("prepml_fatjet", cls_dict={
+                              "extra_categorizer": "catid_fatjet"})
+prepml_2j = prepml.derive("prepml_2j", cls_dict={
+                          "extra_categorizer": "catid_2njet"})
 # prepml_hhh_sr = prepml.derive("prepml_hhh_sr", cls_dict={"extra_categorizer": "mask_fn_hhh_sr"})
-prepml_sr = prepml.derive("prepml_hhh_sr", cls_dict={"extra_categorizer": "mask_fn_hhh_sr"})
-prepml_lep2pt15 = prepml.derive("prepml_lep2pt15", cls_dict={"extra_categorizer": "mask_fn_lep2_pt15"})
-prepml_lep2pt10 = prepml.derive("prepml_lep2pt10", cls_dict={"extra_categorizer": "mask_fn_lep2_pt10"})
+prepml_sr = prepml.derive("prepml_hhh_sr", cls_dict={
+                          "extra_categorizer": "mask_fn_hhh_sr"})
+prepml_lep2pt15 = prepml.derive("prepml_lep2pt15", cls_dict={
+                                "extra_categorizer": "mask_fn_lep2_pt15"})
+prepml_lep2pt10 = prepml.derive("prepml_lep2pt10", cls_dict={
+                                "extra_categorizer": "mask_fn_lep2_pt10"})
 prepml_hhh_signal_3b = prepml.derive("prepml_hhh_signal_3b", cls_dict={
     "extra_categorizer": ["catid_ml_hhh_signal", "catid_eq3b"],
     "require_mlmodel": "Gatja2_Cat_eq3b_test",

@@ -40,7 +40,7 @@ hhh_train_procs = [
 
 processes = DotDict({
     "backgrounds_v0": [
-        "st", "dy", "h", "tt_custom", "ttbb_custom", # "tthh"  # "tt_bb_custom", "tt2b_custom", "ttb_custom" # "ttbb_custom",  # "tthh_4b",   # "vhh_4b",  # noqa E501
+        "st", "dy", "h", "tt_custom", "ttbb_custom",  # "tthh"  # "tt_bb_custom", "tt2b_custom", "ttb_custom" # "ttbb_custom",  # "tthh_4b",   # "vhh_4b",  # noqa E501
     ],
     "hhh": [
         "hhh_4b2w_2l2nu_c30_d40",
@@ -118,7 +118,8 @@ input_features = DotDict({
         f"gatja_output_{i}" for i in range(23)
     ],
 })
-input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
+input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + \
+    input_features["gatja_scores"]
 
 configs = DotDict({
     "22post": lambda self, requested_configs: ["c22postv14"],
@@ -134,8 +135,8 @@ configs = DotDict({
 
 # ----------------------- BASELINE BINARY MODELS FOR HHH SIGNAL ------------------------------
 
-Bin = DenseClassifierDL.derive("Bin", cls_dict={
-    "input_features": input_features["gatja_inputs"],
+hhh_V1 = DenseClassifierDL.derive("hhh_V1", cls_dict={
+    "input_features": input_features["expanded_hhh_inputs"],
     "processes": [
         *processes.hhh,
         *processes.backgrounds_v0,
@@ -165,7 +166,10 @@ Bin = DenseClassifierDL.derive("Bin", cls_dict={
     "sub_process_class_factors": {
         "hhh_4b2w_2l2nu_c30_d40": 1,
         "ttbb_custom": 1,
-        "tt_custom": 1,
+        # "tt_bb_custom": 1,
+        # "ttb_custom": 1,
+        # "tt2b_custom": 1,
+        # "tt_custom": 1,
         "st": 1,
         "dy": 1,
         "ttv": 1,
@@ -174,6 +178,7 @@ Bin = DenseClassifierDL.derive("Bin", cls_dict={
     "epochs": 100,
     "preparation_producer_name": "prepml_geq3b",
 })
+
 
 # ----------------------- BASELINE BINARY MODELS FOR Boosted HHH SIGNAL ------------------------------
 
@@ -231,6 +236,9 @@ Cat_3b = DenseClassifierDL.derive("Cat_3b", cls_dict={
         "tth",
         "tt_custom",
         "ttbb_custom",
+        # "tt_bb_custom",
+        # "ttb_custom",
+        # "tt2b_custom",
     ),
     "train_nodes": {
         "hhh_signal": {
