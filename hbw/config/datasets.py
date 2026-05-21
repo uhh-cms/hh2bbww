@@ -64,33 +64,36 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
         for era in data_eras
     ]
 
-    ggf_samples = lambda hhdecay: [
-        f"hh_ggf_{hhdecay}_kl0_kt1_powheg",
-        f"hh_ggf_{hhdecay}_kl1_kt1_powheg",
-        f"hh_ggf_{hhdecay}_kl2p45_kt1_powheg",
-        f"hh_ggf_{hhdecay}_kl5_kt1_powheg",
-    ]
-    vbf_samples = lambda hhdecay: [
-        f"hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph",
-        f"hh_vbf_{hhdecay}_kv1_k2v0_kl1_madgraph",
-        f"hh_vbf_{hhdecay}_kv1p74_k2v1p37_kl14p4_madgraph",
-        f"hh_vbf_{hhdecay}_kvm0p012_k2v0p03_kl10p2_madgraph",
-        f"hh_vbf_{hhdecay}_kvm0p758_k2v1p44_klm19p3_madgraph",
-        f"hh_vbf_{hhdecay}_kvm0p962_k2v0p959_klm1p43_madgraph",
-        f"hh_vbf_{hhdecay}_kvm1p21_k2v1p94_klm0p94_madgraph",
-        f"hh_vbf_{hhdecay}_kvm1p6_k2v2p72_klm1p36_madgraph",
-        f"hh_vbf_{hhdecay}_kvm1p83_k2v3p57_klm3p39_madgraph",
-        f"hh_vbf_{hhdecay}_kv2p12_k2v3p87_klm5p96_madgraph",
-        # f"hh_vbf_{hhdecay}_kvm2p12_k2v3p87_klm5p96_madgraph",
-    ] if config.x.run == 3 else [
-        f"hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph",
-        f"hh_vbf_{hhdecay}_kv1_k2v1_kl0_madgraph",
-        f"hh_vbf_{hhdecay}_kv1_k2v1_kl2_madgraph",
-        f"hh_vbf_{hhdecay}_kv1_k2v0_kl1_madgraph",
-        f"hh_vbf_{hhdecay}_kv1_k2v2_kl1_madgraph",
-        f"hh_vbf_{hhdecay}_kv0p5_k2v1_kl1_madgraph",
-        f"hh_vbf_{hhdecay}_kv1p5_k2v1_kl1_madgraph",
-    ]
+    def ggf_samples(hhdecay):
+        return [
+            f"hh_ggf_{hhdecay}_kl0_kt1_powheg",
+            f"hh_ggf_{hhdecay}_kl1_kt1_powheg",
+            f"hh_ggf_{hhdecay}_kl2p45_kt1_powheg",
+            f"hh_ggf_{hhdecay}_kl5_kt1_powheg",
+        ]
+
+    def vbf_samples(hhdecay):
+        return [
+            f"hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv1_k2v0_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv1p74_k2v1p37_kl14p4_madgraph",
+            f"hh_vbf_{hhdecay}_kvm0p012_k2v0p03_kl10p2_madgraph",
+            f"hh_vbf_{hhdecay}_kvm0p758_k2v1p44_klm19p3_madgraph",
+            f"hh_vbf_{hhdecay}_kvm0p962_k2v0p959_klm1p43_madgraph",
+            f"hh_vbf_{hhdecay}_kvm1p21_k2v1p94_klm0p94_madgraph",
+            f"hh_vbf_{hhdecay}_kvm1p6_k2v2p72_klm1p36_madgraph",
+            f"hh_vbf_{hhdecay}_kvm1p83_k2v3p57_klm3p39_madgraph",
+            f"hh_vbf_{hhdecay}_kv2p12_k2v3p87_klm5p96_madgraph",
+            # f"hh_vbf_{hhdecay}_kvm2p12_k2v3p87_klm5p96_madgraph",
+        ] if config.x.run == 3 else [
+            f"hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv1_k2v1_kl0_madgraph",
+            f"hh_vbf_{hhdecay}_kv1_k2v1_kl2_madgraph",
+            f"hh_vbf_{hhdecay}_kv1_k2v0_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv1_k2v2_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv0p5_k2v1_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv1p5_k2v1_kl1_madgraph",
+        ]
 
     dataset_names = DotDict.wrap({
         # **data_datasets,
@@ -168,6 +171,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "dy_mumu_m50toinf_0j_amcatnlo",
                 "dy_tautau_m50toinf_0j_amcatnlo",  # NOTE comment out for triggerSF on split MC
                 "dy_ee_m50toinf_1j_amcatnlo",
+                "dy_tautau_m50toinf_0j_amcatnlo",
                 "dy_mumu_m50toinf_1j_amcatnlo",
                 "dy_tautau_m50toinf_1j_amcatnlo",
                 "dy_ee_m50toinf_2j_amcatnlo",
@@ -328,7 +332,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 # "h_ggf_hbb_powheg",  # empty in DL (< 0.01 events in postEE)
                 "h_ggf_hww2l2nu_powheg",
                 "h_ggf_hzz2l2q_powheg",
-                "h_vbf_hbb_powheg",  #TODO fails for gatja because zero sized (u geuss due to the selection cuts... not sure how to handle that) 
+                # "h_vbf_hbb_powheg",  #TODO fails for gatja because zero sized
                 "h_vbf_hww2l2nu_powheg",
                 # "h_ggf_hzg_zll_powheg",  # probably empty in DL SR
                 "zh_zqq_hbb_powheg",  # TODO
@@ -356,7 +360,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "ttwh_madgraph",
                 # htt
                 "h_ggf_htt_powheg",
-                "h_vbf_htt_powheg",
+                # "h_vbf_htt_powheg",
                 # "zh_htt_powheg", # TODO: Failing atm, not sure why
                 "wph_htt_powheg",
                 "wmh_htt_powheg",
@@ -455,7 +459,8 @@ def get_dataset_names_for_config(config: od.Config, as_list: bool = False):
 
     # optionally switch to custom signal processes (only implemented for hh_ggf_sl)
     if config.has_tag("custom_signals"):
-        dataset_names.hh_ggf_hbb_hvvqqlnu = [dataset_name.replace("powheg", "custom") for dataset_name in dataset_names]
+        dataset_names.hh_ggf_hbb_hvvqqlnu = [dataset_name.replace(
+            "powheg", "custom") for dataset_name in dataset_names]
 
     if not config.has_tag("is_resonant"):
         # remove all resonant signal processes/datasets
@@ -509,7 +514,8 @@ def add_hbw_processes_and_datasets(config: od.Config, campaign: od.Campaign):
     dataset_names = get_dataset_names_for_config(config)
 
     # get all process names with corresponding datasets
-    process_names = [proc_name for proc_name, _dataset_names in dataset_names.items() if _dataset_names]
+    process_names = [proc_name for proc_name,
+                     _dataset_names in dataset_names.items() if _dataset_names]
 
     # get all root processes
     config.x.procs = procs = get_root_processes_from_campaign(campaign)
@@ -533,7 +539,8 @@ def add_hbw_processes_and_datasets(config: od.Config, campaign: od.Campaign):
             )
             missing_datasets.add(dataset_name)
     if missing_datasets:
-        print(f"Missing datasets in config {config.name}:\n" + "\n".join(sorted(missing_datasets)))
+        print(
+            f"Missing datasets in config {config.name}:\n" + "\n".join(sorted(missing_datasets)))
 
 
 def add_dataset_extension_to_nominal(dataset: od.Dataset) -> None:
@@ -544,9 +551,12 @@ def add_dataset_extension_to_nominal(dataset: od.Dataset) -> None:
         dataset_info_ext = dataset.info["extension"]
 
         # add info from extension dataset to the nominal one
-        dataset.info["nominal"].keys = dataset.info["nominal"].keys + dataset_info_ext.keys
-        dataset.info["nominal"].n_files = dataset.info["nominal"].n_files + dataset_info_ext.n_files
-        dataset.info["nominal"].n_events = dataset.info["nominal"].n_events + dataset_info_ext.n_events
+        dataset.info["nominal"].keys = dataset.info["nominal"].keys + \
+            dataset_info_ext.keys
+        dataset.info["nominal"].n_files = dataset.info["nominal"].n_files + \
+            dataset_info_ext.n_files
+        dataset.info["nominal"].n_events = dataset.info["nominal"].n_events + \
+            dataset_info_ext.n_events
 
         # remove the extension dataset info, since it is now included in "nominal"
         dataset.info.pop("extension")
@@ -670,9 +680,11 @@ def configure_hbw_datasets(
                 ["st_*"],
                 ["tt_*", "ttbb_*"],
                 ["ww_*", "wz_*", "zz_*"],
-                ["wwz_*", "wzz_*", "zzz_*", "www_*", "ttww_*", "ttwz_*", "ttzz_*", "ttw_*", "ttz_*", "tttt_*"],
+                ["wwz_*", "wzz_*", "zzz_*", "www_*", "ttww_*",
+                    "ttwz_*", "ttzz_*", "ttw_*", "ttz_*", "tttt_*"],
                 ["hh_*", "whh_*", "tthh_*", "zhh_*"],
-                ["h_*", "zh_*", "wph_*", "wmh_*", "tth_*", "thq_*", "thw_*", "ttzh_*", "ttwh_*", "bbh_*"],
+                ["h_*", "zh_*", "wph_*", "wmh_*", "tth_*",
+                    "thq_*", "thw_*", "ttzh_*", "ttwh_*", "bbh_*"],
                 #     ["dy_*",
                 #     "hhh_*",
                 #     "w_lnu_*",
@@ -694,9 +706,11 @@ def configure_hbw_datasets(
                     group_matched = True
                     dataset.add_tag(f"btag_wp_eff_group_{i}")
             if not group_matched and dataset.is_mc:
-                raise ValueError(f"no btag_wp_eff_group_* assigned to dataset '{dataset.name}'")
+                raise ValueError(
+                    f"no btag_wp_eff_group_* assigned to dataset '{dataset.name}'")
             if group_matched and dataset.is_data:
-                raise ValueError(f"must not assign btag_wp_eff_group_* to dataset '{dataset.name}'")
+                raise ValueError(
+                    f"must not assign btag_wp_eff_group_* to dataset '{dataset.name}'")
 
     if split_data_in_era:
         for dataset in config.datasets:
@@ -707,7 +721,8 @@ def configure_hbw_datasets(
                 try:
                     dataset.add_process(config.x.procs.n.data_2024_c)
                 except Exception as e:  # noqa
-                    from hbw.util import debugger; debugger()  # noqa
+                    from hbw.util import debugger
+                    debugger()  # noqa
                 dataset.remove_process(remove_proc)
 
             elif dataset.name.endswith("d"):
@@ -856,7 +871,8 @@ def enable_uhh_campaign_usage(cfg: od.Config) -> None:
             fs=f"wlcg_fs_{cpn_name}",
         )
 
-        broken_files = dataset_inst[shift_inst.name].get_aux("broken_files", [])
+        broken_files = dataset_inst[shift_inst.name].get_aux(
+            "broken_files", [])
 
         # loop though files and interpret paths as lfns
         lfns = [
