@@ -206,7 +206,7 @@ def catid_hhh_sr(self: Categorizer, events: ak.Array, **kwargs) -> tuple[ak.Arra
     n_deepjet = ak.sum(events.Jet[btag_column] >= btag_wp_score, axis=-1)
     mask = (events.mll >= 12) & (events.mll < 80)
     mask = mask & (ak.num(events.Jet["pt"], axis=-1) >= self.n_jet)
-    mask = mask & (n_deepjet >= 2)
+    mask = mask & (n_deepjet >= 3)
     return events, mask
 
 
@@ -220,7 +220,7 @@ def catid_hhh_cr(self: Categorizer, events: ak.Array, **kwargs) -> tuple[ak.Arra
     n_deepjet = ak.sum(events.Jet[btag_column] >= btag_wp_score, axis=-1)
     mask = (events.mll >= 80)
     mask = mask & (ak.num(events.Jet["pt"], axis=-1) >= self.n_jet)
-    mask = mask & (n_deepjet >= 2)
+    mask = mask & (n_deepjet >= 3)
     return events, mask
 
 
@@ -584,6 +584,7 @@ def catid_ml_base(self: Categorizer, events: ak.Array, **kwargs) -> tuple[ak.Arr
         outp_mask = outp_mask & mask
 
     return events, outp_mask
+
 
 #
 # triggers

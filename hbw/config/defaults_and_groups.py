@@ -31,7 +31,8 @@ def ml_inputs_producer(container):
             ml_inputs = "dl_ml_inputs"
         elif container.has_tag("is_hhh"):
             # ml_inputs = "hhh_dl_ml_inputs"
-            ml_inputs = "gatja_scores"
+            # ml_inputs = "gatja_scores"
+            ml_inputs = "gatja_scores_jet_based_full_gatja"
     if container.has_tag("is_sl") and container.has_tag("is_resonant"):
         ml_inputs = "sl_res_ml_inputs"
     return ml_inputs
