@@ -257,7 +257,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "wz_wlnu_zqq_powheg",
                 "zz_zll_zll_powheg",
                 "zz_zqq_zll_powheg",
-                "zz_zll_znunu_powheg",
+                # "zz_zll_znunu_powheg",  # B: Auskommentiert Index Error
             ]),
         ],
         "vvv": [
@@ -353,6 +353,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "h_ggf_hww2l2nu_powheg",
                 "h_ggf_hzz2l2q_powheg",
                 "h_vbf_hbb_powheg",
+                # "h_vbf_hbb_powheg",  # TODO fails for gatja because zero sized
                 "h_vbf_hww2l2nu_powheg",
                 # "h_ggf_hzg_zll_powheg",  # probably empty in DL SR
                 "zh_zll_hbb_powheg",

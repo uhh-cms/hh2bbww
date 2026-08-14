@@ -72,24 +72,30 @@ def add_config(
     corr_postfix = ""
     if campaign.x.year == 2016:
         if not campaign.has_tag("preVFP") and not campaign.has_tag("postVFP"):
-            raise ValueError("2016 campaign must have the 'preVFP' or 'postVFP' tag")
+            raise ValueError(
+                "2016 campaign must have the 'preVFP' or 'postVFP' tag")
         corr_postfix = "postVFP" if campaign.has_tag("postVFP") else "preVFP"
     elif campaign.x.year == 2022:
         if not campaign.has_tag("postEE") and not campaign.has_tag("preEE"):
-            raise ValueError("2022 campaign must have the 'postEE' or 'preEE' tag")
+            raise ValueError(
+                "2022 campaign must have the 'postEE' or 'preEE' tag")
         corr_postfix = "postEE" if campaign.has_tag("postEE") else "preEE"
     elif campaign.x.year == 2023:
         if not campaign.has_tag("postBPix") and not campaign.has_tag("preBPix"):
-            raise ValueError("2023 campaign must have the 'postBPix' or 'preBPix' tag")
-        corr_postfix = "postBPix" if campaign.has_tag("postBPix") else "preBPix"
+            raise ValueError(
+                "2023 campaign must have the 'postBPix' or 'preBPix' tag")
+        corr_postfix = "postBPix" if campaign.has_tag(
+            "postBPix") else "preBPix"
 
     implemented_years = [2017, 2022, 2023, 2024, 2025]
     if campaign.x.year not in implemented_years:
-        raise NotImplementedError(f"For now, only {', '.join(implemented_years)} years are implemented")
+        raise NotImplementedError(
+            f"For now, only {', '.join(implemented_years)} years are implemented")
 
     # create a config by passing the campaign, so id and name will be identical
     # cfg = analysis.add_config(campaign, name=config_name, id=config_id, tags=analysis.tags)
-    cfg = od.Config(name=config_name, id=config_id, campaign=campaign, tags=analysis.tags)
+    cfg = od.Config(name=config_name, id=config_id,
+                    campaign=campaign, tags=analysis.tags)
 
     # helper to enable processes / datasets only for a specific era
     def if_era(
@@ -134,7 +140,8 @@ def add_config(
 
         def get_local_dataset_lfns(dataset_inst, shift_inst, dataset_key):
             files = sorted(
-                glob.glob(os.path.join(BASE, "GF_HHH_c3_m1p5_d4_m0p5_merged*.root")),
+                glob.glob(os.path.join(
+                    BASE, "GF_HHH_c3_m1p5_d4_m0p5_merged*.root")),
                 # glob.glob(os.path.join(BASE, "GF_HHH_Run3Summer24_merged*.root")),
             )
 
@@ -143,6 +150,18 @@ def add_config(
 
         # cfg.x.get_dataset_lfns = get_local_dataset_lfns
 
+    # if cfg.has_tag("is_hhh"):
+    #     import os
+    #     import glob
+    #     BASE = "/data/dust/user/markusla/public/hh2bbww/mcproduction/samples/GF_HHH_c3_19_d4_19/Run3Summer24"
+    #     def get_local_dataset_lfns(dataset_inst, shift_inst, dataset_key):
+    #         files = sorted(
+    #            glob.glob(os.path.join(BASE, "GF_HHH_c3_19_d4_19_merged*.root")),
+    #         )
+    #           __import__("IPython").embed()
+    #           # strip the base → relative LFNs
+    #         return [os.path.basename(f) for f in files]
+    #     cfg.x.get_dataset_lfns = get_local_dataset_lfns
     cfg.x.if_era = if_era
 
     # add tag if used for scale factor calculation
@@ -158,7 +177,8 @@ def add_config(
     elif cfg.has_tag("is_dl"):
         cfg.x.lepton_tag = "dl"
     else:
-        raise Exception(f"config {cfg.name} needs either the 'is_sl' or 'is_dl' tag")
+        raise Exception(
+            f"config {cfg.name} needs either the 'is_sl' or 'is_dl' tag")
 
     if cfg.has_tag("is_hh"):
         cfg.x.signal_tag = "hh"
@@ -169,7 +189,8 @@ def add_config(
         cfg.x.add_mll_categories_func = add_trih_mll_categories
         cfg.x.add_bjet_categories_func = add_trih_bjet_categories
     else:
-        raise Exception(f"config {cfg.name} needs either the 'is_hh' or 'is_hhh' tag")
+        raise Exception(
+            f"config {cfg.name} needs either the 'is_hh' or 'is_hhh' tag")
 
     # define all resonant masspoints
     if cfg.has_tag("is_resonant"):
@@ -248,18 +269,21 @@ def add_config(
     elif year == 2024:
         # taken lumi from above, subtracted era B, since not in cmsdb yet
         cfg.x.luminosity = Number(109820, {
-            "lumi_13p6TeV_2024": 0.016j,  # https://twiki.cern.ch/twiki/bin/view/CMS/LumiRecommendationsRun3
+            # https://twiki.cern.ch/twiki/bin/view/CMS/LumiRecommendationsRun3
+            "lumi_13p6TeV_2024": 0.016j,
         })
     elif year == 2025:
         cfg.x.luminosity = Number(110580, {
-            "lumi_13p6TeV_2025": 0.05j,  # https://twiki.cern.ch/twiki/bin/view/CMS/LumiRecommendationsRun3
+            # https://twiki.cern.ch/twiki/bin/view/CMS/LumiRecommendationsRun3
+            "lumi_13p6TeV_2025": 0.05j,
         })
     elif year == 2026:
         cfg.x.luminosity = Number(25310, {
             "lumi_13p6TeV_2026": 0.05j,  # NOTE: taken from 2025 no official recommendation yet
         })
     else:
-        raise NotImplementedError(f"Luminosity for year {year} is not defined.")
+        raise NotImplementedError(
+            f"Luminosity for year {year} is not defined.")
 
     # minimum bias cross section in mb (milli) for creating PU weights, values from
     # https://twiki.cern.ch/twiki/bin/view/CMS/PileupJSONFileforData?rev=45#Recommended_cross_section
@@ -346,8 +370,10 @@ def add_config(
             "uncertainty_sources": jec_uncertainties,
             "data_per_era": False if year != 2022 else True,
             "bjec_config": BJECConfig(
-                jet_types=("AK4PFPuppiUParTRegressionPlusNeutrino", "AK4PFPuppiUParTRegression"),
-                regr_factors=("UParTAK4RegPtRawCorrNeutrino", "UParTAK4RegPtRawCorr"),
+                jet_types=("AK4PFPuppiUParTRegressionPlusNeutrino",
+                           "AK4PFPuppiUParTRegression"),
+                regr_factors=("UParTAK4RegPtRawCorrNeutrino",
+                              "UParTAK4RegPtRawCorr"),
                 bjet_selection=lambda events: events.Jet.btagUParTAK4B > 0.1272,
                 bjet_selection_columns=["btagUParTAK4B"],
             ),
@@ -556,8 +582,10 @@ def add_config(
                 "correlated", "uncorrelated",
             ]
             for i, unc in enumerate(btag_uncs_bc):
-                cfg.add_shift(name=f"btag_{unc}_bc_up", id=501 + 4 * i, type="shape")
-                cfg.add_shift(name=f"btag_{unc}_bc_down", id=502 + 4 * i, type="shape")
+                cfg.add_shift(name=f"btag_{unc}_bc_up",
+                              id=501 + 4 * i, type="shape")
+                cfg.add_shift(name=f"btag_{unc}_bc_down",
+                              id=502 + 4 * i, type="shape")
                 add_shift_aliases(
                     cfg,
                     f"btag_{unc}_bc",
@@ -566,8 +594,10 @@ def add_config(
                     },
                 )
             for i, unc in enumerate(btag_uncs_light):
-                cfg.add_shift(name=f"btag_{unc}_light_up", id=503 + 4 * i, type="shape")
-                cfg.add_shift(name=f"btag_{unc}_light_down", id=504 + 4 * i, type="shape")
+                cfg.add_shift(name=f"btag_{unc}_light_up",
+                              id=503 + 4 * i, type="shape")
+                cfg.add_shift(
+                    name=f"btag_{unc}_light_down", id=504 + 4 * i, type="shape")
                 add_shift_aliases(
                     cfg,
                     f"btag_{unc}_light",
@@ -576,10 +606,14 @@ def add_config(
                     },
                 )
 
-            cfg.add_shift(name="btag_bc_up", id=501 + 4 * len(btag_uncs_bc), type="shape")
-            cfg.add_shift(name="btag_bc_down", id=502 + 4 * len(btag_uncs_bc), type="shape")
-            cfg.add_shift(name="btag_light_up", id=503 + 4 * len(btag_uncs_light), type="shape")
-            cfg.add_shift(name="btag_light_down", id=504 + 4 * len(btag_uncs_light), type="shape")
+            cfg.add_shift(name="btag_bc_up", id=501 + 4 *
+                          len(btag_uncs_bc), type="shape")
+            cfg.add_shift(name="btag_bc_down", id=502 + 4 *
+                          len(btag_uncs_bc), type="shape")
+            cfg.add_shift(name="btag_light_up", id=503 + 4 *
+                          len(btag_uncs_light), type="shape")
+            cfg.add_shift(name="btag_light_down", id=504 + 4 *
+                          len(btag_uncs_light), type="shape")
             add_shift_aliases(
                 cfg,
                 "btag_bc",
@@ -595,8 +629,10 @@ def add_config(
                 },
             )
             cfg.x.b_tagger = "upart"
-            cfg.x.btag_wp_count_config = btag_sf_cfg(cfg, year)["btag_wp_count_config"]
-            cfg.x.btag_wp_sf_config = btag_sf_cfg(cfg, year)["btag_wp_sf_config"]
+            cfg.x.btag_wp_count_config = btag_sf_cfg(
+                cfg, year)["btag_wp_count_config"]
+            cfg.x.btag_wp_sf_config = btag_sf_cfg(
+                cfg, year)["btag_wp_sf_config"]
             cfg.x.btag_column = "btagUParTAK4B"
         else:
             cfg.x.b_tagger = "particlenet"
@@ -624,20 +660,24 @@ def add_config(
         cfg.x.btag_working_points[cfg.x.b_tagger][cfg.x.btag_wp]
     )
     if cfg.x.btag_wp_score == 0.0:
-        raise ValueError(f"Unknown b-tag working point '{cfg.x.btag_wp}' for campaign {cfg.x.cpn_tag}")
+        raise ValueError(
+            f"Unknown b-tag working point '{cfg.x.btag_wp}' for campaign {cfg.x.cpn_tag}")
     # cfg.x.hbb_btag_wp_score = cfg.x.btag_working_points["particlenet_hbb_vs_qcd"]["medium"]
     cfg.x.hbb_btag_wp_score = 0.92
     cfg.x.hbb_globalParT3_wp_score = 0.85
     if cfg.x.hbb_btag_wp_score == 0.0:
-        raise ValueError(f"Unknown hbb b-tag working point 'medium' for campaign {cfg.x.cpn_tag}")
+        raise ValueError(
+            f"Unknown hbb b-tag working point 'medium' for campaign {cfg.x.cpn_tag}")
     cfg.x.hbb_globalParT3_wp_score = 0.85
     if cfg.x.hbb_globalParT3_wp_score == 0.0:
-        raise ValueError(f"Unknown hbb b-tag working point 'medium' for campaign {cfg.x.cpn_tag}")
+        raise ValueError(
+            f"Unknown hbb b-tag working point 'medium' for campaign {cfg.x.cpn_tag}")
     # TODO: xbb upart batg WPO and access not sure how this is done etc.
     if year not in [2024, 2025, 2026]:
         cfg.x.xbb_btag_wp_score = cfg.x.btag_working_points["particlenet_xbb_vs_qcd"]["medium"]
         if cfg.x.xbb_btag_wp_score == 0.0:
-            raise ValueError(f"Unknown hbb b-tag working point 'medium' for campaign {cfg.x.cpn_tag}")
+            raise ValueError(
+                f"Unknown hbb b-tag working point 'medium' for campaign {cfg.x.cpn_tag}")
 
     # met configuration
     cfg.x.met_name = {
@@ -676,14 +716,16 @@ def add_config(
         "z": {
             "value": "eej_pTV_kappa_NLO_EW",
             "ew": "eej_pTV_kappa_NLO_EW",
-            "error": "eej_pTV_d1kappa_EW",  # NOTE: not sure if this is correct to use as error (d2,d3?)
+            # NOTE: not sure if this is correct to use as error (d2,d3?)
+            "error": "eej_pTV_d1kappa_EW",
             "d2": "eej_pTV_d2kappa_EW",
             "d3": "eej_pTV_d3kappa_EW",
         },
         "w": {
             "value": "aj_pTV_kappa_NLO_EW",
             "ew": "aj_pTV_kappa_NLO_EW",
-            "error": "aj_pTV_d1kappa_EW",  # NOTE: not sure if this is correct to use as error (d2,d3?)
+            # NOTE: not sure if this is correct to use as error (d2,d3?)
+            "error": "aj_pTV_d1kappa_EW",
             "d2": "aj_pTV_d2kappa_EW",
             "d3": "aj_pTV_d3kappa_EW",
         },
@@ -706,8 +748,10 @@ def add_config(
     # electron calibrations
     if year < 2024:
         cfg.x.ess = EGammaCorrectionConfig(
-            smear_syst_correction_set=f"EGMSmearAndSyst_ElePTsplit_{cfg.x.cpn_tag}".replace("BPix", "BPIX"),
-            scale_correction_set=f"EGMScale_Compound_Ele_{cfg.x.cpn_tag}".replace("BPix", "BPIX"),
+            smear_syst_correction_set=f"EGMSmearAndSyst_ElePTsplit_{cfg.x.cpn_tag}".replace(
+                "BPix", "BPIX"),
+            scale_correction_set=f"EGMScale_Compound_Ele_{cfg.x.cpn_tag}".replace(
+                "BPix", "BPIX"),
             # scale_correction_set="Scale",
             # smear_syst_correction_set="SmearAndSyst",
             scale_compound=True,
@@ -732,8 +776,10 @@ def add_config(
 
         # names of muon correction sets and working points
         # (used in the muon producer)
-        cfg.x.muon_id_sf_names = ("NUM_TightID_DEN_TrackerMuons", f"{cfg.x.cpn_tag}_UL")
-        cfg.x.muon_iso_sf_names = ("NUM_TightRelIso_DEN_TightIDandIPCut", f"{cfg.x.cpn_tag}_UL")
+        cfg.x.muon_id_sf_names = (
+            "NUM_TightID_DEN_TrackerMuons", f"{cfg.x.cpn_tag}_UL")
+        cfg.x.muon_iso_sf_names = (
+            "NUM_TightRelIso_DEN_TightIDandIPCut", f"{cfg.x.cpn_tag}_UL")
     elif cfg.x.run == 3:
         electron_sf_campaign = {
             "2022postEE": "2022Re-recoE+PromptFG",
@@ -824,7 +870,8 @@ def add_config(
         # central trigger SF, only possible for SL
         if cfg.x.lepton_tag == "sl":
             # TODO: this should be year-dependent and setup in the selector
-            cfg.x.muon_trigger_sf_names = ("NUM_IsoMu24_DEN_CutBasedIdTight_and_PFIsoTight", f"{cfg.x.cpn_tag}")
+            cfg.x.muon_trigger_sf_names = (
+                "NUM_IsoMu24_DEN_CutBasedIdTight_and_PFIsoTight", f"{cfg.x.cpn_tag}")
 
     ################################################################################################
     #
@@ -834,12 +881,18 @@ def add_config(
 
     # register shifts
     cfg.add_shift(name="nominal", id=0)
-    cfg.add_shift(name="tune_up", id=1, type="shape", tags={"disjoint_from_nominal"})
-    cfg.add_shift(name="tune_down", id=2, type="shape", tags={"disjoint_from_nominal"})
-    cfg.add_shift(name="hdamp_up", id=3, type="shape", tags={"disjoint_from_nominal"})
-    cfg.add_shift(name="hdamp_down", id=4, type="shape", tags={"disjoint_from_nominal"})
-    cfg.add_shift(name="mtop_up", id=5, type="shape", tags={"disjoint_from_nominal"})
-    cfg.add_shift(name="mtop_down", id=6, type="shape", tags={"disjoint_from_nominal"})
+    cfg.add_shift(name="tune_up", id=1, type="shape",
+                  tags={"disjoint_from_nominal"})
+    cfg.add_shift(name="tune_down", id=2, type="shape",
+                  tags={"disjoint_from_nominal"})
+    cfg.add_shift(name="hdamp_up", id=3, type="shape",
+                  tags={"disjoint_from_nominal"})
+    cfg.add_shift(name="hdamp_down", id=4, type="shape",
+                  tags={"disjoint_from_nominal"})
+    cfg.add_shift(name="mtop_up", id=5, type="shape",
+                  tags={"disjoint_from_nominal"})
+    cfg.add_shift(name="mtop_down", id=6, type="shape",
+                  tags={"disjoint_from_nominal"})
     cfg.add_shift(name="minbias_xs_up", id=7, type="shape")
     cfg.add_shift(name="minbias_xs_down", id=8, type="shape")
     add_shift_aliases(
@@ -854,22 +907,26 @@ def add_config(
     # top pt reweighting
     cfg.add_shift(name="top_pt_up", id=9, type="shape")
     cfg.add_shift(name="top_pt_down", id=10, type="shape")
-    add_shift_aliases(cfg, "top_pt", {"top_pt_theory_weight": "top_pt_theory_weight_{direction}"})
+    add_shift_aliases(
+        cfg, "top_pt", {"top_pt_theory_weight": "top_pt_theory_weight_{direction}"})
 
     # V+jets reweighting
     cfg.add_shift(name="vjets_up", id=11, type="shape")
     cfg.add_shift(name="vjets_down", id=12, type="shape")
-    add_shift_aliases(cfg, "vjets", {"vjets_weight": "vjets_weight_{direction}"})
+    add_shift_aliases(
+        cfg, "vjets", {"vjets_weight": "vjets_weight_{direction}"})
 
     # DY correction weights
     cfg.add_shift(name="dy_correction_up", id=13, type="shape")
     cfg.add_shift(name="dy_correction_down", id=14, type="shape")
-    add_shift_aliases(cfg, "dy_correction", {"dy_correction_weight": "dy_correction_weight_{direction}"})
+    add_shift_aliases(cfg, "dy_correction", {
+                      "dy_correction_weight": "dy_correction_weight_{direction}"})
 
     # DY NLO reweighting
     cfg.add_shift(name="nlo_dy_reweight_up", id=15, type="shape")
     cfg.add_shift(name="nlo_dy_reweight_down", id=16, type="shape")
-    add_shift_aliases(cfg, "nlo_dy_reweight", {"nlo_dy_reweight_weight": "nlo_dy_reweight_weight_{direction}"})
+    add_shift_aliases(cfg, "nlo_dy_reweight", {
+                      "nlo_dy_reweight_weight": "nlo_dy_reweight_weight_{direction}"})
 
     # electron scale factor uncertainties
     cfg.add_shift(name="e_sf_up", id=40, type="shape")
@@ -878,16 +935,20 @@ def add_config(
     cfg.add_shift(name="e_trig_sf_down", id=43, type="shape")
     cfg.add_shift(name="e_reco_sf_up", id=44, type="shape")
     cfg.add_shift(name="e_reco_sf_down", id=45, type="shape")
-    add_shift_aliases(cfg, "e_sf", {"electron_weight": "electron_weight_{direction}"})
-    add_shift_aliases(cfg, "e_reco_sf", {"electron_reco_weight": "electron_reco_weight_{direction}"})
+    add_shift_aliases(
+        cfg, "e_sf", {"electron_weight": "electron_weight_{direction}"})
+    add_shift_aliases(cfg, "e_reco_sf", {
+                      "electron_reco_weight": "electron_reco_weight_{direction}"})
     # add_shift_aliases(cfg, "e_trig_sf", {"electron_trigger_weight": "electron_trigger_weight_{direction}"})
 
     cfg.add_shift(name="e_scale_up", id=46, type="shape", tags={"eleSS"})
     cfg.add_shift(name="e_scale_down", id=47, type="shape", tags={"eleSS"})
     cfg.add_shift(name="e_res_up", id=48, type="shape", tags={"eleSS"})
     cfg.add_shift(name="e_res_down", id=49, type="shape", tags={"eleSS"})
-    add_shift_aliases(cfg, "e_scale", {"Electron.pt": "Electron.pt_scale_{direction}"})
-    add_shift_aliases(cfg, "e_res", {"Electron.pt": "Electron.pt_res_{direction}"})
+    add_shift_aliases(
+        cfg, "e_scale", {"Electron.pt": "Electron.pt_scale_{direction}"})
+    add_shift_aliases(
+        cfg, "e_res", {"Electron.pt": "Electron.pt_res_{direction}"})
 
     # cfg.add_shift(name="mu_sf_up", id=50, type="shape")
     # cfg.add_shift(name="mu_sf_down", id=51, type="shape")
@@ -900,17 +961,21 @@ def add_config(
     cfg.add_shift(name="mu_id_sf_down", id=55, type="shape")
     cfg.add_shift(name="mu_iso_sf_up", id=56, type="shape")
     cfg.add_shift(name="mu_iso_sf_down", id=57, type="shape")
-    add_shift_aliases(cfg, "mu_id_sf", {"muon_id_weight": "muon_id_weight_{direction}"})
-    add_shift_aliases(cfg, "mu_iso_sf", {"muon_iso_weight": "muon_iso_weight_{direction}"})
+    add_shift_aliases(cfg, "mu_id_sf", {
+                      "muon_id_weight": "muon_id_weight_{direction}"})
+    add_shift_aliases(cfg, "mu_iso_sf", {
+                      "muon_iso_weight": "muon_iso_weight_{direction}"})
     # add_shift_aliases(cfg, "mu_trig_sf", {"muon_trigger_weight": "muon_trigger_weight_{direction}"})
     # TODO: it would probably be better to combine these with the other muon SFs into a single id shift
     cfg.add_shift(name="mu_low_pt_id_sf_up", id=58, type="shape")
     cfg.add_shift(name="mu_low_pt_id_sf_down", id=59, type="shape")
-    add_shift_aliases(cfg, "mu_low_pt_id_sf", {"muon_low_pt_id_weight": "muon_low_pt_id_weight_{direction}"})
+    add_shift_aliases(cfg, "mu_low_pt_id_sf", {
+                      "muon_low_pt_id_weight": "muon_low_pt_id_weight_{direction}"})
     # muon scale and resolution
     cfg.add_shift(name="mu_scale_up", id=62, type="shape", tags={"muoSS"})
     cfg.add_shift(name="mu_scale_down", id=63, type="shape", tags={"muoSS"})
-    add_shift_aliases(cfg, "mu_scale", {"Muon.pt": "Muon.pt_scale_{direction}"})
+    add_shift_aliases(cfg, "mu_scale", {
+                      "Muon.pt": "Muon.pt_scale_{direction}"})
     cfg.add_shift(name="mu_res_up", id=64, type="shape", tags={"muoSS"})
     cfg.add_shift(name="mu_res_down", id=65, type="shape", tags={"muoSS"})
     add_shift_aliases(cfg, "mu_res", {"Muon.pt": "Muon.pt_res_{direction}"})
@@ -918,7 +983,8 @@ def add_config(
     # trigger SFs
     cfg.add_shift(name="trigger_sf_up", id=60, type="shape")
     cfg.add_shift(name="trigger_sf_down", id=61, type="shape")
-    add_shift_aliases(cfg, "trigger_sf", {"trigger_weight": "trigger_weight_{direction}"})
+    add_shift_aliases(cfg, "trigger_sf", {
+                      "trigger_weight": "trigger_weight_{direction}"})
 
     # b-tagging scale factor uncertainties
     cfg.x.btag_uncs = [
@@ -998,7 +1064,8 @@ def add_config(
     # )
 
     with open(os.path.join(thisdir, "jec_sources.yaml"), "r") as f:
-        all_jec_sources = [source.format(campaign=jerc_campaign) for source in yaml.load(f, yaml.Loader)["names"]]
+        all_jec_sources = [source.format(
+            campaign=jerc_campaign) for source in yaml.load(f, yaml.Loader)["names"]]
 
     for jec_source in cfg.x.jec.Jet["uncertainty_sources"]:
         idx = all_jec_sources.index(jec_source)
@@ -1041,7 +1108,8 @@ def add_config(
                 cfg,
                 f"jec_{jec_source}",
                 {
-                    btag_weight: f"{btag_weight}_jec_{jec_source}_" + "{direction}"
+                    btag_weight: f"{btag_weight}_jec_{jec_source}_" +
+                    "{direction}"
                     for btag_weight in (
                         "btag_weight",
                         "normalized_btag_weight",
@@ -1092,7 +1160,8 @@ def add_config(
             era=f"{year}{cfg.x.full_postfix}",
             vnano=9,
             # TODO: pin to specific dates once dealing with run 2 again
-            snapshot=CATSnapshot(btv="latest", egm="latest", jme="latest", lum="latest", muo="latest", tau="latest"),
+            snapshot=CATSnapshot(btv="latest", egm="latest", jme="latest",
+                                 lum="latest", muo="latest", tau="latest"),
         )
     elif cfg.x.run == 3:
         cat_info = {
@@ -1152,22 +1221,29 @@ def add_config(
     cfg.x.cat_info = cat_info
 
     if cfg.x.run == 2:
-        raise NotImplementedError("External files for Run 2 not yet implemented/checked")
+        raise NotImplementedError(
+            "External files for Run 2 not yet implemented/checked")
     # pileup weight corrections
     if year < 2024:
         add_external("pu_sf", (cat_info.get_file("lum", "puWeights.json.gz"), "v1"))  # noqa: E501
     elif year == 2024:
-        add_external("pu_sf", (cat_info.get_file("lum", "puWeights_BCDEFGHI.json.gz"), "v1"))
+        add_external("pu_sf", (cat_info.get_file(
+            "lum", "puWeights_BCDEFGHI.json.gz"), "v1"))
     elif year == 2025:
-        add_external("pu_sf", (cat_info.get_file("lum", "puWeights_2025pp_Golden_Summer24_25ns_69200ub.json.gz"), "v1"))
+        add_external("pu_sf", (cat_info.get_file(
+            "lum", "puWeights_2025pp_Golden_Summer24_25ns_69200ub.json.gz"), "v1"))
     # jet energy correction
-    add_external("jet_jerc", (cat_info.get_file("jme", "jet_jerc.json.gz"), "v2"))
-    add_external("fat_jet_jerc", (cat_info.get_file("jme", "fatJet_jerc.json.gz"), "v2"))
+    add_external("jet_jerc", (cat_info.get_file(
+        "jme", "jet_jerc.json.gz"), "v2"))
+    add_external("fat_jet_jerc", (cat_info.get_file(
+        "jme", "fatJet_jerc.json.gz"), "v2"))
     # jet veto map
-    add_external("jet_veto_map", (cat_info.get_file("jme", "jetvetomaps.json.gz"), "v1"))
+    add_external("jet_veto_map", (cat_info.get_file(
+        "jme", "jetvetomaps.json.gz"), "v1"))
     # btag scale factor
     if year < 2024:
-        add_external("btag_sf_corr", (cat_info.get_file("btv", "btagging.json.gz"), "v1"))
+        add_external("btag_sf_corr", (cat_info.get_file(
+            "btv", "btagging.json.gz"), "v1"))
     else:
         # add_external("btag_sf_corr", (cat_info.get_file("btv", "btagging_preliminary.json.gz"), "v1"))
         # add_external("btag_wp_sf_corr", ("/data/dust/user/matthiej/mttbar/mtt/config/run3/btagging_preliminary_merged.json.gz", "v1"))  # noqa: E501
@@ -1185,13 +1261,16 @@ def add_config(
     })
     # jec file for regressed jets
     if year >= 2024:
-        add_external("regjet_jerc", (f"/data/dust/user/letzerba/public/hh2bbww/jsons/regJet_jerc{year2}.json.gz", "v1"))
+        add_external(
+            "regjet_jerc", (f"/data/dust/user/letzerba/public/hh2bbww/jsons/regJet_jerc{year2}.json.gz", "v1"))
 
     # muon scale factors
     add_external("muon_sf", (cat_info.get_file("muo", "muon_Z.json.gz"), "v2"))
     if year == 2024:
-        add_external("muon_low_pt_sf", (cat_info.get_file("muo", "muon_JPsi.json.gz"), "v1"))
-    add_external("muon_sr", (cat_info.get_file("muo", "muon_scalesmearing.json.gz"), "v1"))
+        add_external("muon_low_pt_sf", (cat_info.get_file(
+            "muo", "muon_JPsi.json.gz"), "v1"))
+    add_external("muon_sr", (cat_info.get_file(
+        "muo", "muon_scalesmearing.json.gz"), "v1"))
     add_external("muon_sr_tools", Ext(
         "/data/dust/user/letzerba/public/hh2bbww/jsons/muonscarekit-1c7426b5.tar.gz",
         subpaths="muonscarekit-master/scripts/MuonScaRe.py",
@@ -1201,12 +1280,15 @@ def add_config(
     if year < 2024:  # TODO: 2024: not yet available
         add_external("met_phi_corr", (cat_info.get_file("jme", f"met_xyCorrections_{year}_{year}{campaign.x.postfix}.json.gz"), "v1"))  # noqa: E501
     # electron scale factors
-    add_external("electron_sf", (cat_info.get_file("egm", "electron.json.gz"), "v2"))
+    add_external("electron_sf", (cat_info.get_file(
+        "egm", "electron.json.gz"), "v2"))
     if year >= 2024:
-        add_external("electron_reco_sf", (cat_info.get_file("egm", "electron.json.gz"), "v1"))
+        add_external("electron_reco_sf",
+                     (cat_info.get_file("egm", "electron.json.gz"), "v1"))
     #     add_external("electron_sf", (cat_info.get_file("egm", "electronID.json.gz"), "v1"))
     # electron energy correction and smearing
-    add_external("electron_ss", (cat_info.get_file("egm", "electronSS_EtDependent.json.gz"), "v2"))
+    add_external("electron_ss", (cat_info.get_file(
+        "egm", "electronSS_EtDependent.json.gz"), "v2"))
 
     # custom Trigger SF (produced in 2022+2023 combined)
     # TODO should maybe be not used by mathis anymore at some point
@@ -1224,7 +1306,8 @@ def add_config(
         add_external("trigger_sf_mm", (f"{trigger_sf_path}/sf_mm_trg_lepton0_pt-trg_lepton1_pt-trig_ids{year2}.json.gz", "v0"))  # noqa: E501
         add_external("trigger_sf_mixed", (f"{trigger_sf_path}/sf_mixed_trg_lepton0_pt-trg_lepton1_pt-trig_ids{year2}.json.gz", "v0"))  # noqa: E501
     else:
-        raise NotImplementedError(f"Trigger SFs not yet implemented for year {year}")
+        raise NotImplementedError(
+            f"Trigger SFs not yet implemented for year {year}")
 
     # trigger configuration (can be overwritten in the Selector)
     from hbw.config.trigger import add_triggers
@@ -1232,7 +1315,8 @@ def add_config(
 
     # files for NLO V+Jets reweighting transformer models
     model_path = "/data/dust/user/letzerba/public/hh2bbww/models"
-    add_external("nlo_reweight_model", (f"{model_path}/fineTunedEnsemble_64.onnx", "v0"))
+    add_external("nlo_reweight_model",
+                 (f"{model_path}/fineTunedEnsemble_64.onnx", "v0"))
 
     # files for DCTR reweighting with external models
     # dctr_25_path = "/data/dust/user/bonanomm/HH_C2ST_DCTR/c2st_artifacts/data25_over_data24_2mu_yield_condor_v0/2mu/inference"  # noqa: E501
@@ -1243,11 +1327,13 @@ def add_config(
     # V+jets reweighting (derived for 13 TeV, custom json converted from ROOT, not centrally produced)
     # ROOT files (eej.root and aj.root) taken from here:
     # https://github.com/UHH2/2HDM/tree/ultra_legacy/data/ScaleFactors/VJetsCorrections
-    add_external("vjets_reweighting", (f"{json_mirror}/data/json/vjets_pt.json.gz", "v1"))
+    add_external("vjets_reweighting",
+                 (f"{json_mirror}/data/json/vjets_pt.json.gz", "v1"))
 
     # Recoil corrections taken from https://gitlab.cern.ch/cms-higgs-leprare/hleprare/-/blob/master/DYandRecoilCorrlib/DY_pTll_recoil_corrections_v5.json.gz?ref_type=heads # noqa: E501
     recoil_path = "/afs/cern.ch/user/l/lmarkus/public/recoil_correction"
-    add_external("dy_recoil_sf", (f"{recoil_path}/DY_pTll_recoil_corrections_v5.json.gz", "v2"))
+    add_external(
+        "dy_recoil_sf", (f"{recoil_path}/DY_pTll_recoil_corrections_v5.json.gz", "v2"))
     # add_external("dy_weight_sf", (f"{json_mirror}/data/dy/DY_pTll_weights_v2.json.gz", "v2"))
     # add_external("dy_recoil_sf", (f"{json_mirror}/data/dy/Recoil_corrections_v2.json.gz", "v2"))
 
@@ -1317,7 +1403,8 @@ def add_config(
 
     # external files with more complex year dependence
     if year not in (2017, 2022, 2023, 2024, 2025):
-        raise NotImplementedError("TODO: generalize external files to different years than 2017")
+        raise NotImplementedError(
+            "TODO: generalize external files to different years than 2017")
 
     if year == 2017:
         add_external("lumi", {
@@ -1353,7 +1440,8 @@ def add_config(
             "normtag": ("/cvmfs/cms-bril.cern.ch/cms-lumi-pog/Normtags/normtag_BRIL.json", "v1"),
         })
     else:
-        raise NotImplementedError(f"No lumi and pu files provided for year {year}")
+        raise NotImplementedError(
+            f"No lumi and pu files provided for year {year}")
 
     # columns to keep after certain steps
     # TODO: selector-dependent columns should either use the is_sl / is_dl tag or
@@ -1420,6 +1508,8 @@ def add_config(
         "RecoilCorrMET.{pt,phi}_{recoilresp,recoilres}_{up,down}",
         # information of tt sample additional bs
         "genTtbarId",
+        # required for the GATJA labeling, GEN Matching to mother particles (Higgs, Top, Z)
+        "Jet.matchClass",
         # "TrigObj.{pt,eta,phi,mass,filterBits}",  # NOTE: this column is very large (~1/3 of final reduced events)
         # all columns added during selection using a ColumnCollection flag, but skip cutflow ones
         ColumnCollection.ALL_FROM_SELECTOR,
@@ -1452,7 +1542,8 @@ def add_config(
             set_dl_config_defaults_and_groups(cfg)
 
     # only produce cutflow features when number of dataset_files is limited (used in selection module)
-    cfg.x.do_cutflow_features = bool(limit_dataset_files) and limit_dataset_files <= 10
+    cfg.x.do_cutflow_features = bool(
+        limit_dataset_files) and limit_dataset_files <= 10
 
     # customization based on the type of sub-analysis
     if cfg.has_tag("is_sl") and cfg.has_tag("is_nonresonant"):
@@ -1471,7 +1562,8 @@ def add_config(
         p2 = campaign.get_dataset("dy_m50toinf_amcatnlo").processes.get_first()
         # if repr(p1) != repr(p2):
         if p1 != p2:
-            raise Exception(f"Processes are not the same: {repr(p1)} != {repr(p2)}")
+            raise Exception(
+                f"Processes are not the same: {repr(p1)} != {repr(p2)}")
 
     if cfg.campaign.x.year >= 2024:
         _splitter = None
@@ -1487,8 +1579,10 @@ def add_config(
                 if _splitter is None:
                     from columnflow.util import load_correction_set
                     splitter_path = "/data/dust/user/letzerba/public/hh2bbww/jsons/mc_event_splitter.json.gz"
-                    _splitter = load_correction_set(splitter_path)["mc_event_splitter"]
-                    logger.info_once(f"MC splitting is enabled for {cfg.campaign.x.year} (using {splitter_path}).")
+                    _splitter = load_correction_set(splitter_path)[
+                        "mc_event_splitter"]
+                    logger.info_once(
+                        f"MC splitting is enabled for {cfg.campaign.x.year} (using {splitter_path}).")
                 return _splitter.evaluate(events.event) == cfg.campaign.x.year
 
             columns = {"event"}

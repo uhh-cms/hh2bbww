@@ -47,13 +47,30 @@ valid_campaigns = {
     "run3_2026_nano_v15",
 }
 
-cpn_module = lambda campaign: f"cmsdb.campaigns.{campaign}"
-cpn_local_name = lambda campaign: f"campaign_{campaign}"
 
-is_data_func = lambda dataset_name: dataset_name.startswith("data_")
-is_hhh_func = lambda dataset_name: dataset_name.startswith("hhh_")
-is_xhh_func = lambda dataset_name: (dataset_name.startswith("tthh_") | dataset_name.startswith("vhh_"))
-is_mc_func = lambda dataset_name: not dataset_name.startswith("data_")
+def cpn_module(campaign):
+    return f"cmsdb.campaigns.{campaign}"
+
+
+def cpn_local_name(campaign):
+    return f"campaign_{campaign}"
+
+
+def is_data_func(dataset_name):
+    return dataset_name.startswith("data_")
+
+
+def is_hhh_func(dataset_name):
+    return dataset_name.startswith("hhh_")
+
+
+def is_xhh_func(dataset_name):
+    return (
+        dataset_name.startswith("tthh_") | dataset_name.startswith("vhh_"))
+
+
+def is_mc_func(dataset_name):
+    return not dataset_name.startswith("data_")
 
 
 campaign_map = {
@@ -482,7 +499,8 @@ class BuildCampaignSummary(
 
         for campaign, cpn_config in campaigns.items():
             mod = cpn_module(campaign)
-            campaign_inst = getattr(importlib.import_module(mod), cpn_local_name(campaign)).copy()
+            campaign_inst = getattr(importlib.import_module(
+                mod), cpn_local_name(campaign)).copy()
             self.modify_campaign(campaign_inst)
             cpn_config["inst"] = campaign_inst
 
@@ -496,13 +514,16 @@ class BuildCampaignSummary(
             return
 
         for dataset_name, broken_files_list in broken_files[campaign_inst.name].items():
-            dataset_inst_nominal = campaign_inst.get_dataset(dataset_name).info["nominal"]
+            dataset_inst_nominal = campaign_inst.get_dataset(
+                dataset_name).info["nominal"]
 
             if len(set(broken_files_list)) != len(broken_files_list):
                 raise ValueError(f"Duplicate broken files in {dataset_name}")
 
-            dataset_inst_nominal.x.broken_files = dataset_inst_nominal.x("broken_files", []) + broken_files_list
-            dataset_inst_nominal.n_files = dataset_inst_nominal.n_files - len(broken_files_list)
+            dataset_inst_nominal.x.broken_files = dataset_inst_nominal.x(
+                "broken_files", []) + broken_files_list
+            dataset_inst_nominal.n_files = dataset_inst_nominal.n_files - \
+                len(broken_files_list)
             # n_events not known for all broken files, but is not used anyways
             dataset_inst_nominal.n_events = -1
 
@@ -605,10 +626,12 @@ class BuildCampaignSummary(
             backup_target.dump(self.dataset_summary, formatter="yaml")
 
         output["dataset_summary"].dump(self.dataset_summary, formatter="yaml")
-        output["campaign_summary"].dump(self.campaign_summary, formatter="yaml")
+        output["campaign_summary"].dump(
+            self.campaign_summary, formatter="yaml")
 
         import sys
         orig_rec_limit = sys.getrecursionlimit()
         sys.setrecursionlimit(max(orig_rec_limit, 100000))
-        output["hbw_campaign_inst"].dump(self.get_custom_campaign(), formatter="pickle")
+        output["hbw_campaign_inst"].dump(
+            self.get_custom_campaign(), formatter="pickle")
         sys.setrecursionlimit(orig_rec_limit)

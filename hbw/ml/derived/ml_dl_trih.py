@@ -118,8 +118,14 @@ input_features = DotDict({
         f"gatja_output_{i}" for i in range(23)
     ],
 })
-input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + \
-    input_features["gatja_scores"]
+
+
+# input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
+input_features[
+    "gatja_inputs_jet_based_plus_b_jet_inputs_corrected_Higgs_Index_discrete_b"
+] = (
+    input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
+)
 
 configs = DotDict({
     "22post": lambda self, requested_configs: ["c22postv14"],
@@ -178,7 +184,6 @@ hhh_V1 = DenseClassifierDL.derive("hhh_V1", cls_dict={
     "epochs": 100,
     "preparation_producer_name": "prepml_geq3b",
 })
-
 
 # ----------------------- BASELINE BINARY MODELS FOR Boosted HHH SIGNAL ------------------------------
 
