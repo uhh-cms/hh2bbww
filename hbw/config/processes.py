@@ -26,8 +26,10 @@ def create_parent_process(child_proces: list[od.Process], **kwargs):
 
     if "xsecs" not in kwargs:
         # set the xsec as sum of all xsecs when the ecm key exists for all processes
-        valid_ecms = set.intersection(*[set(proc.xsecs.keys()) for proc in child_proces])
-        proc_kwargs["xsecs"] = {ecm: sum([proc.get_xsec(ecm) for proc in child_proces]) for ecm in valid_ecms}
+        valid_ecms = set.intersection(
+            *[set(proc.xsecs.keys()) for proc in child_proces])
+        proc_kwargs["xsecs"] = {
+            ecm: sum([proc.get_xsec(ecm) for proc in child_proces]) for ecm in valid_ecms}
 
     parent_process = od.Process(**proc_kwargs)
 
@@ -42,7 +44,8 @@ def add_parent_process(config: od.Config, child_procs: list[od.Process], **kwarg
     """
     Helper function to create a parent process and add it to the config instance
     """
-    parent_process = config.add_process(create_parent_process(child_procs, **kwargs))
+    parent_process = config.add_process(
+        create_parent_process(child_procs, **kwargs))
     return parent_process
 
 
@@ -88,6 +91,43 @@ def configure_hbw_processes(config: od.Config):
     config.add_process(config.x.procs.n.tt2b_custom)
     config.add_process(config.x.procs.n.tt_bb_custom)
     minor = config.add_process(config.x.procs.n.minor)
+
+# NOTE: I think this is unnecessary, but atm i like to keep it,
+# as I am not sure how the whole od.Process jungle behaves otehrwise
+# dataset_inst = config.get_dataset("tt_dl_powheg")
+#  dataset_inst.add_process(config.x.procs.n.tt_custom)
+#   dataset_inst = config.get_dataset("tt_sl_powheg")
+#    dataset_inst.add_process(config.x.procs.n.tt_custom)
+#     dataset_inst = config.get_dataset("tt_fh_powheg")
+#     dataset_inst.add_process(config.x.procs.n.tt_custom)
+#     dataset_inst = config.get_dataset("ttbb_dl_powheg")
+#     dataset_inst.add_process(config.x.procs.n.ttbb_custom)
+#     dataset_inst = config.get_dataset("ttbb_sl_powheg")
+#     dataset_inst.add_process(config.x.procs.n.ttbb_custom)
+#     dataset_inst = config.get_dataset("ttbb_fh_powheg")
+#     dataset_inst.add_process(config.x.procs.n.ttbb_custom)
+
+#     dataset_inst = config.get_dataset("ttbb_dl_powheg")
+#     dataset_inst.add_process(config.x.procs.n.tt_bb_custom)
+#     dataset_inst = config.get_dataset("ttbb_sl_powheg")
+#     dataset_inst.add_process(config.x.procs.n.tt_bb_custom)
+#     dataset_inst = config.get_dataset("ttbb_fh_powheg")
+#     dataset_inst.add_process(config.x.procs.n.tt_bb_custom)
+
+#     dataset_inst = config.get_dataset("ttbb_dl_powheg")
+#     dataset_inst.add_process(config.x.procs.n.ttb_custom)
+#     dataset_inst = config.get_dataset("ttbb_sl_powheg")
+#     dataset_inst.add_process(config.x.procs.n.ttb_custom)
+#     dataset_inst = config.get_dataset("ttbb_fh_powheg")
+#     dataset_inst.add_process(config.x.procs.n.ttb_custom)
+
+#     dataset_inst = config.get_dataset("ttbb_dl_powheg")
+#     dataset_inst.add_process(config.x.procs.n.tt2b_custom)
+#     dataset_inst = config.get_dataset("ttbb_sl_powheg")
+#     dataset_inst.add_process(config.x.procs.n.tt2b_custom)
+#     dataset_inst = config.get_dataset("ttbb_fh_powheg")
+#     dataset_inst.add_process(config.x.procs.n.tt2b_custom)
+
     minor.label = "minor"
 
     color, sub_id = {
@@ -149,11 +189,11 @@ def configure_hbw_processes(config: od.Config):
             aux={"unstack": True},
         )
 
-    # Set dummy xsec for all processes if missing
-    add_dummy_xsecs(config)
+        # Set dummy xsec for all processes if missing
+        add_dummy_xsecs(config)
 
-    # check that all process ids are unique
-    unique_process_sanity_check(config)
+        # check that all process ids are unique
+        unique_process_sanity_check(config)
 
 
 def unique_process_sanity_check(config: od.Config):
@@ -182,7 +222,8 @@ def unique_process_sanity_check(config: od.Config):
 
 def set_proc_attr(proc_inst, attr, value):
     if attr in ("id", "name"):
-        raise ValueError(f"Setting {attr} via `set_proc_attr` helper is not allowed")
+        raise ValueError(
+            f"Setting {attr} via `set_proc_attr` helper is not allowed")
     elif attr == "label":
         setattr(proc_inst, attr, f"${value}$")
     elif attr == "color":
@@ -202,22 +243,29 @@ def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_
         "weighting": None,
         "ml_id": -1,
     }
+
     for proc_name, process_settings in train_nodes.items():
-        process_settings = law.util.merge_dicts(default_process_settings, process_settings)
+        process_settings = law.util.merge_dicts(
+            default_process_settings, process_settings)
 
         if process_settings["ml_id"] == -1:
-            logger.warning(f"ml_id for process {proc_name} set to '-1'; will not be used in training")
+            logger.warning(
+                f"ml_id for process {proc_name} set to '-1'; will not be used in training")
         sub_processes = process_settings.pop("sub_processes", None)
+
         if config_inst.has_process(proc_name):
             logger.debug(f"update process {proc_name}")
             if sub_processes:
-                raise NotImplementedError(f"Cannot re-assign sub-processes to already existing Process {proc_name}")
+                raise NotImplementedError(
+                    f"Cannot re-assign sub-processes to already existing Process {proc_name}")
             proc_inst = config_inst.get_process(proc_name)
             apply_proc_settings(proc_inst, process_settings)
-            set_proc_attr(proc_inst, "sub_process_class_factor", sub_process_class_factors.get(proc_name, 1))
+            set_proc_attr(proc_inst, "sub_process_class_factor",
+                          sub_process_class_factors.get(proc_name, 1))
         else:
             logger.debug(f"create new process {proc_name}")
-            proc_id = process_settings.pop("id", int(1e7) + law.util.create_hash(proc_name, length=6, to_int=True))
+            proc_id = process_settings.pop(
+                "id", int(1e7) + law.util.create_hash(proc_name, length=6, to_int=True))
             sub_process_insts = []
             for proc in sub_processes:
                 if not config_inst.has_process(proc):
@@ -228,8 +276,10 @@ def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_
                 sub_process_inst = config_inst.get_process(proc, default=None)
 
                 # assign attributes to sub process insts
-                set_proc_attr(sub_process_inst, "ml_id", process_settings["ml_id"])
-                set_proc_attr(sub_process_inst, "sub_process_class_factor", sub_process_class_factors.get(proc, 1))
+                set_proc_attr(sub_process_inst, "ml_id",
+                              process_settings["ml_id"])
+                set_proc_attr(sub_process_inst, "sub_process_class_factor",
+                              sub_process_class_factors.get(proc, 1))
                 sub_process_insts.append(sub_process_inst)
 
             # create parent process and assign attributes of relevance
@@ -240,4 +290,51 @@ def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_
                 id=proc_id,
             )
             apply_proc_settings(proc_inst, process_settings)
-            set_proc_attr(sub_process_inst, "sub_process_class_factor", sub_process_class_factors.get(proc, 1))
+            set_proc_attr(sub_process_inst, "sub_process_class_factor",
+                          sub_process_class_factors.get(proc, 1))
+
+# def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_factors):
+#     # fallbacks
+#     default_process_settings = {
+#         "weighting": None,
+#         "ml_id": -1,
+#     }
+#     for proc_name, process_settings in train_nodes.items():
+#         process_settings = law.util.merge_dicts(default_process_settings, process_settings)
+
+#         if process_settings["ml_id"] == -1:
+#             logger.warning("ml_id for process {proc_name} set to '-1'; will not be used in training")
+#         sub_processes = process_settings.pop("sub_processes", None)
+#         if config_inst.has_process(proc_name):
+#             logger.debug(f"update process {proc_name}")
+#             if sub_processes:
+#                 raise NotImplementedError("Cannot re-assign sub-processes to already existing Process {proc_name}")
+#             proc_inst = config_inst.get_process(proc_name)
+#             apply_proc_settings(proc_inst, process_settings)
+#             set_proc_attr(proc_inst, "sub_process_class_factor", sub_process_class_factors.get(proc_name, 1))
+#         else:
+#             logger.debug(f"create new process {proc_name}")
+#             proc_id = process_settings.pop("id", int(1e7) + law.util.create_hash(proc_name, l=6, to_int=True))
+#             sub_process_insts = []
+#             for proc in sub_processes:
+#                 if not config_inst.has_process(proc):
+#                     raise ValueError(
+#                         f"Trying to create parent process {proc_name}, but requested child {proc} "
+#                         f"is not included in config {config_inst.name}",
+#                     )
+#                 sub_process_inst = config_inst.get_process(proc, default=None)
+
+#                 # assign attributes to sub process insts
+#                 set_proc_attr(sub_process_inst, "ml_id", process_settings["ml_id"])
+#                 set_proc_attr(sub_process_inst, "sub_process_class_factor", sub_process_class_factors.get(proc, 1))
+#                 sub_process_insts.append(sub_process_inst)
+
+#             # create parent process and assign attributes of relevance
+#             proc_inst = add_parent_process(
+#                 config_inst,
+#                 sub_process_insts,
+#                 name=proc_name,
+#                 id=proc_id,
+#             )
+#             apply_proc_settings(proc_inst, process_settings)
+#             set_proc_attr(sub_process_inst, "sub_process_class_factor", sub_process_class_factors.get(proc, 1))

@@ -5,6 +5,7 @@ Column production methods related to higher-level features.
 """
 
 from __future__ import annotations
+from hbw.production.ml_inputs import check_variable_existence, check_column_bookkeeping
 
 import law
 import functools
@@ -13,10 +14,9 @@ from columnflow.production import Producer, producer
 from columnflow.util import maybe_import
 from columnflow.columnar_util import set_ak_column
 
-from hbw.production.prepare_objects import prepare_hhh_bjets
+from hbw.production.prepare_objects import prepare_objects, prepare_hhh_bjets
 from hbw.config.dl.variables import add_dl_ml_variables, add_hhh_ml_variables
 from hbw.production.ml_inputs import common_ml_inputs
-
 
 ak = maybe_import("awkward")
 np = maybe_import("numpy")
@@ -27,7 +27,17 @@ set_ak_column_f32 = functools.partial(set_ak_column, value_type=np.float32)
 ZERO_PADDING_VALUE = -10
 
 
-from hbw.production.ml_inputs import check_variable_existence, check_column_bookkeeping
+@producer(uses={prepare_objects, "*"}, produces={"dummy"})
+def check_columns(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
+    """
+    Check that all columns are present in the events.
+    """
+    # apply behavior (for variable reconstruction)
+    events = self[prepare_objects](events, **kwargs)
+
+    from hbw.util import debugger
+    debugger()
+    return events
 
 
 @producer(
@@ -52,20 +62,28 @@ def hhh_dl_ml_inputs(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
     events = set_ak_column(events, "Lepton", ak.pad_none(events.Lepton, 2))
 
     for var in ["pt", "eta"]:
-        events = set_ak_column_f32(events, f"mli_lep2_{var}".lower(), events.Lepton[:, 1][var])
+        events = set_ak_column_f32(
+            events, f"mli_lep2_{var}".lower(), events.Lepton[:, 1][var])
 
-    events = set_ak_column_f32(events, "mli_lep_tag", abs(events.Lepton[:, 0]["pdgId"]) == 13)
-    events = set_ak_column_f32(events, "mli_lep2_tag", abs(events.Lepton[:, 1]["pdgId"]) == 13)
-    events = set_ak_column_f32(events, "mli_mixed_channel", events.mli_lep_tag != events.mli_lep2_tag)
+    events = set_ak_column_f32(events, "mli_lep_tag", abs(
+        events.Lepton[:, 0]["pdgId"]) == 13)
+    events = set_ak_column_f32(events, "mli_lep2_tag", abs(
+        events.Lepton[:, 1]["pdgId"]) == 13)
+    events = set_ak_column_f32(
+        events, "mli_mixed_channel", events.mli_lep_tag != events.mli_lep2_tag)
 
     # create ll object and ll variables
     hll = (events.Lepton[:, 0] + events.Lepton[:, 1])
     events = set_ak_column_f32(events, "mli_ll_pt", hll.pt)
     events = set_ak_column_f32(events, "mli_mll", hll.mass)
-    events = set_ak_column_f32(events, "mli_mllMET", (hll + events[met_name][:]).mass)
-    events = set_ak_column_f32(events, "mli_dr_ll", events.Lepton[:, 0].delta_r(events.Lepton[:, 1]))
-    events = set_ak_column_f32(events, "mli_dphi_ll", abs(events.Lepton[:, 0].delta_phi(events.Lepton[:, 1])))
-    events = set_ak_column_f32(events, "mli_deta_ll", abs(events.Lepton[:, 0].eta - (events.Lepton[:, 1]).eta))
+    events = set_ak_column_f32(
+        events, "mli_mllMET", (hll + events[met_name][:]).mass)
+    events = set_ak_column_f32(
+        events, "mli_dr_ll", events.Lepton[:, 0].delta_r(events.Lepton[:, 1]))
+    events = set_ak_column_f32(events, "mli_dphi_ll", abs(
+        events.Lepton[:, 0].delta_phi(events.Lepton[:, 1])))
+    events = set_ak_column_f32(events, "mli_deta_ll", abs(
+        events.Lepton[:, 0].eta - (events.Lepton[:, 1]).eta))
 
     # create bjets combinatorics according to the minimum ∆R and assign reconstructed Higgs candidates
     def get_reco_higgs_properties(jet_collection, jet_collection_name, events=events):
@@ -83,7 +101,8 @@ def hhh_dl_ml_inputs(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
         delta_r_sums = ak.Array([list(i) for i in zip(*combinations)])
         min_index = ak.argmin(delta_r_sums, axis=1)
 
-        bjets_template = ak.full_like(((b1 + b2) * 1), 99999)  # same dimension as events.
+        # same dimension as events.
+        bjets_template = ak.full_like(((b1 + b2) * 1), 99999)
 
         # Combination A
         hbb1 = ak.where(min_index == 0, (b1 + b2) * 1, bjets_template)
@@ -104,17 +123,27 @@ def hhh_dl_ml_inputs(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
     for jet_collection in [btag_jets, hb_candidate]:
         jet_collection_name = "btag" if jet_collection is btag_jets else "hb_candidate"
         # Higss reco properties
-        hbb1, hbb2, min_index = get_reco_higgs_properties(jet_collection, jet_collection_name)
+        hbb1, hbb2, min_index = get_reco_higgs_properties(
+            jet_collection, jet_collection_name)
 
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_mh1", hbb1.mass)
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_mh2", hbb2.mass)
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_h1_pt", hbb1.pt)
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_h2_pt", hbb2.pt)
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_dr_h1_h2", hbb1.delta_r(hbb2))
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_dr_ll_h1", hll.delta_r(hbb1))
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_dr_ll_h2", hll.delta_r(hbb2))
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_dr_h1_nu", hbb1.delta_r(events[met_name]))
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_dr_h2_nu", hbb2.delta_r(events[met_name]))
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_mh1", hbb1.mass)
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_mh2", hbb2.mass)
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_h1_pt", hbb1.pt)
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_h2_pt", hbb2.pt)
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_dr_h1_h2", hbb1.delta_r(hbb2))
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_dr_ll_h1", hll.delta_r(hbb1))
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_dr_ll_h2", hll.delta_r(hbb2))
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_dr_h1_nu", hbb1.delta_r(events[met_name]))
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_dr_h2_nu", hbb2.delta_r(events[met_name]))
 
         events = set_ak_column_f32(events, f"mli_{jet_collection_name}_mhhh", ((hll + events[met_name][:]) + hbb1 + hbb2).mass)  # noqa E501
         # events = set_ak_column_f32(events, f"mli_{jet_collection_name}_m4bllMET", (hll + ((b1 + b2 + b3 + b4) * 1) + events[met_name][:]).mass)  # noqa E501
@@ -124,21 +153,28 @@ def hhh_dl_ml_inputs(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
         for i in range(0, 4):
             # low-level features
             for var in ["pt", "eta", "discrete_b_score"]:
-                events = set_ak_column_f32(events, f"mli_{jet_collection_name}{i+1}_{var}", jet_collection[:, i][var])
+                events = set_ak_column_f32(
+                    events, f"mli_{jet_collection_name}{i+1}_{var}", jet_collection[:, i][var])
         # high-level features
         hbjet_pairs = ak.combinations(jet_collection, 2)
         dr = hbjet_pairs[:, :, "0"].delta_r(hbjet_pairs[:, :, "1"])
         events = set_ak_column_f32(events, "maxdr_bb", ak.max(dr, axis=1))
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_maxdr_jj", ak.max(dr, axis=1))
-        events = set_ak_column_f32(events, f"mli_{jet_collection_name}_mindr_jj", ak.min(dr, axis=1))
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_maxdr_jj", ak.max(dr, axis=1))
+        events = set_ak_column_f32(
+            events, f"mli_{jet_collection_name}_mindr_jj", ak.min(dr, axis=1))
 
     # NOTE Bjet variables that not necesssarily aare related to higgs kinematics, but just ordered, by our bjet logic
-    events = set_ak_column_f32(events, "mli_dr_hbb", hb_candidate[:, 0].delta_r(hb_candidate[:, 1]))
-    events = set_ak_column_f32(events, "mli_dphi_hbb", hb_candidate[:, 0].delta_phi(hb_candidate[:, 1]))
-    events = set_ak_column_f32(events, "mli_discrete_b_score_sum", ak.sum(events.Jet.discrete_b_score, axis=1))
+    events = set_ak_column_f32(
+        events, "mli_dr_hbb", hb_candidate[:, 0].delta_r(hb_candidate[:, 1]))
+    events = set_ak_column_f32(
+        events, "mli_dphi_hbb", hb_candidate[:, 0].delta_phi(hb_candidate[:, 1]))
+    events = set_ak_column_f32(events, "mli_discrete_b_score_sum", ak.sum(
+        events.Jet.discrete_b_score, axis=1))
 
     # NOTE: Lepton and leading bjet properties
-    min_dr_lb = ak.min(events.HBjetCandidate.delta_r(events.Lepton[:, 0]), axis=-1)
+    min_dr_lb = ak.min(events.HBjetCandidate.delta_r(
+        events.Lepton[:, 0]), axis=-1)
     events = set_ak_column_f32(events, "mli_min_dr_lb", min_dr_lb)
 
     hbjet_pairs = ak.combinations(events.HBjetCandidate, 2)
@@ -148,15 +184,18 @@ def hhh_dl_ml_inputs(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
     lb = (events.Lepton[:, 0] + hb_candidate[:, 0] * 1)
     events = set_ak_column_f32(events, "mli_lb_pt", lb.pt)
     events = set_ak_column_f32(events, "mli_lb_mass", lb.mass)
-    events = set_ak_column_f32(events, "mli_lb_pt_sum", events.Lepton[:, 0].pt + hb_candidate[:, 0].pt)
+    events = set_ak_column_f32(
+        events, "mli_lb_pt_sum", events.Lepton[:, 0].pt + hb_candidate[:, 0].pt)
 
     # fill nan/none values of all produced columns
     for col in self.ml_input_columns:
-        events = set_ak_column_f32(events, col, ak.fill_none(ak.nan_to_none(events[col]), ZERO_PADDING_VALUE))
+        events = set_ak_column_f32(events, col, ak.fill_none(
+            ak.nan_to_none(events[col]), ZERO_PADDING_VALUE))
 
     # fill nan/none values of all produced columns
     for col in self.ml_input_columns:
-        events = set_ak_column_f32(events, col, ak.fill_none(ak.nan_to_none(events[col]), ZERO_PADDING_VALUE))
+        events = set_ak_column_f32(events, col, ak.fill_none(
+            ak.nan_to_none(events[col]), ZERO_PADDING_VALUE))
     check_column_bookkeeping(self, events)
     return events
 
@@ -195,7 +234,8 @@ def hhh_dl_ml_inputs_init(self: Producer) -> None:
     self.produces |= self.ml_input_columns
 
     # bookkeep used ml_input_columns over multiple Producers
-    self.config_inst.x.ml_input_columns = self.config_inst.x("ml_input_columns", set()) | self.ml_input_columns
+    self.config_inst.x.ml_input_columns = self.config_inst.x(
+        "ml_input_columns", set()) | self.ml_input_columns
 
     # add variable instances to config
     add_dl_ml_variables(self.config_inst)

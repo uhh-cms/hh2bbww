@@ -307,6 +307,18 @@ def add_trih_bjet_categories(config: od.Config) -> None:
         selection="catid_eq2b",
         label=r"$2 btag$",
     )
+    cat_2b_1l = config.add_category(  # noqa: F841
+        name="2b_1l",
+        id=39050,
+        selection="catid_2b_1l",
+        label=r"$2 btag$",
+    )
+    cat_1b_1tb = config.add_category(  # noqa: F841
+        name="1b_1tb",
+        id=29050,
+        selection="catid_1b_1tb",
+        label=r"$2 btag$",
+    )
     cat_3b = config.add_category(  # noqa: F841
         name="3b",
         id=30000,
@@ -361,7 +373,9 @@ def add_categories_selection(config: od.Config) -> None:
             # config.x.jet_categories = ["resolved_glo", "boosted_glo"]
         elif config.x.signal_tag == "hhh":
             # add_mll_categories(config, add_trih_mll_categories)
-            config.x.bjet_categories = ["2b", "3b", "4b"]
+            config.x.bjet_categories = ["2b", "2b_1l", "1b_1tb", "3b", "4b"]
+            config.x.jet_categories = [
+                "resolved", "boosted", "boosted_loose", "boosted_eq1", "boosted_geq2", "boosted_low"]
 
     # adds categories based on number of leptons
     add_lepton_categories(config)
@@ -420,7 +434,8 @@ def add_categories_production(config: od.Config) -> None:
         kwargs_fn=kwargs_fn,
         skip_existing=False,  # there should be no existing sub-categories
     )
-    logger.info(f"Number of produced category insts: {n_cats} (took {(time() - t0):.3f}s)")
+    logger.info(
+        f"Number of produced category insts: {n_cats} (took {(time() - t0):.3f}s)")
 
     dycr__nonmixed = config.add_category(
         name="dycr__nonmixed",
@@ -435,7 +450,8 @@ def add_categories_production(config: od.Config) -> None:
 def add_categories_ml(config, ml_model_inst):
     print("test.", ml_model_inst)
     if config.has_tag("add_categories_production_called"):
-        raise Exception("We should not call *add_categories_production* when also building ML categories")
+        raise Exception(
+            "We should not call *add_categories_production* when also building ML categories")
 
     #
     # prepare non-ml categories
@@ -481,7 +497,8 @@ def add_categories_ml(config, ml_model_inst):
     category_blocks = OrderedDict({
         # NOTE: when building DNN categories, we do not need the control regions
         "main": [config.get_category("sr")],
-        "jet": [config.get_category("resolved"), config.get_category("boosted")],
+        # "jet": [config.get_category("resolved"), config.get_category("boosted")],
+        "jet": [config.get_category(mode) for mode in config.x.jet_categories],
         "b": [config.get_category(bjet) for bjet in config.x.bjet_categories],
         "dnn": ml_categories,
     })
@@ -502,7 +519,8 @@ def add_categories_ml(config, ml_model_inst):
         kwargs_fn=kwargs_fn,
         skip_existing=True,
     )
-    logger.info(f"Number of produced ml category insts: {n_cats} (took {(time() - t0):.3f}s)")
+    logger.info(
+        f"Number of produced ml category insts: {n_cats} (took {(time() - t0):.3f}s)")
 
     sr = config.get_category("sr")
     # add boosted ml bkg category by hand, combining all boosted ml signal categories
