@@ -167,6 +167,10 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "dy_m50toinf_1j_amcatnlo",
                 "dy_m50toinf_2j_amcatnlo",
             ]),
+            *config.x.if_era(run=3, cfg_tag="is_hh", year=[2024, 2025, 2026], values=[
+                # NLO samples NOTE: In 2024 we only have them split into pt, therefore I am using those
+                "dy_tautau_m10to50_amcatnlo",  # NOTE: always emtpy in HHH becasue < 3 btagged jets
+            ]),
             *config.x.if_era(run=3, year=[2024, 2025, 2026], values=[
                 # NLO samples NOTE: In 2024 we only have them split into pt, therefore I am using those
                 "dy_ee_m50toinf_amcatnlo",
@@ -215,7 +219,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "w_lnu_2j_madgraph",
                 "w_lnu_3j_madgraph",
             ]),
-            *config.x.if_era(run=3, year=2024, values=[
+            *config.x.if_era(run=3, year=[2024, 2025, 2026], values=[
                 "w_lnu_4j_madgraph",
             ]),
         ],
@@ -320,7 +324,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
             ]),
         ],
         "tthh": [
-            *config.x.if_era(run=3, year=2024, values=[
+            *config.x.if_era(run=3, year=[2024, 2025, 2026], values=[
                 "tthh_4b_incl_madgraph",
                 "tthh_2b2t_dl_madgraph",
                 "tthh_2b2t_sl_madgraph",
