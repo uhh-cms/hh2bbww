@@ -136,7 +136,7 @@ def add_config(
         # Very hard coded and not maintaianble atm --> Change at some point.
         import glob
 
-        BASE = "/data/dust/user/markusla/public/hh2bbww/mcproduction/samples/GF_HHH_c3_m1p5_d4_m0p5/Run3Summer24"
+        BASE = "/data/dust/user/markusla/public/hh2bbww/mcproduction/samples/GF_HHH_c3_0_d4_99/Run3Summer24"
 
         def get_local_dataset_lfns(dataset_inst, shift_inst, dataset_key):
             files = sorted(
@@ -219,6 +219,7 @@ def add_config(
     configure_hbw_datasets(cfg, limit_dataset_files, add_dataset_extensions)
 
     # whether to validate the number of obtained LFNs in GetDatasetLFNs
+    # cfg.x.validate_dataset_lfns = False
     cfg.x.validate_dataset_lfns = limit_dataset_files is None
 
     ################################################################################################

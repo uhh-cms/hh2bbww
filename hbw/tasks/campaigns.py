@@ -131,6 +131,7 @@ campaign_map = {
     },
     "c25v15": {
         "run3_2025_nano_v15": {},
+        "run3_2024_nano_custom_v15": {"dataset_prio_func": is_hhh_func},
     },
     "c26v15": {
         "run3_2026_nano_v15": {},
