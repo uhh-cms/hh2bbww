@@ -150,24 +150,24 @@ def add_trih_mll_categories(config: od.Config) -> None:
         name="sr",
         id=5,
         selection="catid_hhh_sr",
-        label=r"$12 \leq m_{\ell\ell} < 80, \geq 2 N_{jets}$",
+        label=r"$12 \leq m_{\ell\ell} < 80, \geq 3 N_{bjets}$",
     )
     cr = config.add_category(
         name="cr",
         id=6,
-        selection="catid_hhh_cr",
+        selection="catid_cr_wide",
         label=r"$12 \leq m_{\ell\ell} \geq 80$",
     )
     cr.add_category(
         name="dycr",
         id=7,
-        selection="catid_hhh_dycr",
+        selection="catid_mll_z_narrow",
         label=r"$80 \leq m_{\ell\ell} < 100$",
     )
     cr.add_category(
         name="ttcr",
         id=8,
-        selection="catid_hhh_ttcr",
+        selection="catid_mll_high",
         label=r"$m_{\ell\ell} \geq 100$",
     )
 
@@ -373,7 +373,7 @@ def add_categories_selection(config: od.Config) -> None:
             # config.x.jet_categories = ["resolved_glo", "boosted_glo"]
         elif config.x.signal_tag == "hhh":
             # add_mll_categories(config, add_trih_mll_categories)
-            config.x.bjet_categories = ["3b", "4b"]
+            config.x.bjet_categories = ["2b", "3b", "4b"]
             config.x.jet_categories = ["resolved_glo", "boosted_glo"]
 
     # adds categories based on number of leptons
@@ -463,7 +463,7 @@ def add_categories_production(config: od.Config) -> None:
     )
     dycr__nonmixed.add_category(config.get_category("dycr__2e"))
     dycr__nonmixed.add_category(config.get_category("dycr__2mu"))
-    add_matching_categories(config)
+    # add_matching_categories(config)
 
 
 @call_once_on_config()
@@ -534,26 +534,8 @@ def add_categories_ml(config, ml_model_inst):
         kwargs_fn=kwargs_fn,
         skip_existing=True,
     )
+
     logger.info(
         f"Number of produced ml category insts: {n_cats} (took {(time() - t0):.3f}s)")
 
-    sr = config.get_category("sr")
-    # add boosted ml bkg category by hand, combining all boosted ml signal categories
-    sr__boosted__ml_bkg = config.add_category(  # noqa: F841
-        name="sr__boosted__ml_bkg",
-        selection="catid_never",  # dummy Categorizer, never selected
-        id=201000,
-        label="\n".join([sr.label, "boosted", "ml_bkg"]),
-        aux={"root_cats": {"main": "sr", "jet": "boosted", "dnn": "ml_bkg"}},
-    )
-
-    for proc, node_config in ml_model_inst.train_nodes.items():
-        # NOTE: we might want to add an "is_signal_region" flag to the train_nodes config
-        if "sig" in proc or "hh" in proc:
-            continue
-        else:
-            bkg_cat = config.get_category(f"sr__boosted__ml_{proc}")
-            sr__boosted__ml_bkg.add_category(bkg_cat)
-    logger.info(
-        f"Number of produced ml category insts: {n_cats} (took {(time() - t0):.3f}s)")
-    add_matching_categories(config)
+    # add_matching_categories(config)

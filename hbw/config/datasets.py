@@ -65,34 +65,43 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
     ]
 
     def ggf_samples(hhdecay):
+        sm = [f"hh_ggf_{hhdecay}_kl1_kt1_powheg"]
+        if config.x.run == 3 and config.has_tag("is_hhh"):
+            return sm
         return [
-            # f"hh_ggf_{hhdecay}_kl0_kt1_powheg",
-            f"hh_ggf_{hhdecay}_kl1_kt1_powheg",
-            # f"hh_ggf_{hhdecay}_kl2p45_kt1_powheg",
-            # f"hh_ggf_{hhdecay}_kl5_kt1_powheg",
+            f"hh_ggf_{hhdecay}_kl0_kt1_powheg",
+            *sm,
+            f"hh_ggf_{hhdecay}_kl2p45_kt1_powheg",
+            f"hh_ggf_{hhdecay}_kl5_kt1_powheg",
         ]
 
     def vbf_samples(hhdecay):
+        sm = [f"hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph"]
+        if config.x.run == 3:
+            if config.has_tag("is_hhh"):
+                return sm
+            return [
+                *sm,
+                f"hh_vbf_{hhdecay}_kv1_k2v0_kl1_madgraph",
+                f"hh_vbf_{hhdecay}_kv1p74_k2v1p37_kl14p4_madgraph",
+                f"hh_vbf_{hhdecay}_kvm0p012_k2v0p03_kl10p2_madgraph",
+                f"hh_vbf_{hhdecay}_kvm0p758_k2v1p44_klm19p3_madgraph",
+                f"hh_vbf_{hhdecay}_kvm0p962_k2v0p959_klm1p43_madgraph",
+                f"hh_vbf_{hhdecay}_kvm1p21_k2v1p94_klm0p94_madgraph",
+                f"hh_vbf_{hhdecay}_kvm1p6_k2v2p72_klm1p36_madgraph",
+                f"hh_vbf_{hhdecay}_kvm1p83_k2v3p57_klm3p39_madgraph",
+                f"hh_vbf_{hhdecay}_kv2p12_k2v3p87_klm5p96_madgraph",
+                f"hh_vbf_{hhdecay}_kvm2p12_k2v3p87_klm5p96_madgraph",
+            ]
+        # Run 2
         return [
-            f"hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph",
-            # f"hh_vbf_{hhdecay}_kv1_k2v0_kl1_madgraph",
-            # f"hh_vbf_{hhdecay}_kv1p74_k2v1p37_kl14p4_madgraph",
-            # f"hh_vbf_{hhdecay}_kvm0p012_k2v0p03_kl10p2_madgraph",
-            # f"hh_vbf_{hhdecay}_kvm0p758_k2v1p44_klm19p3_madgraph",
-            # f"hh_vbf_{hhdecay}_kvm0p962_k2v0p959_klm1p43_madgraph",
-            # f"hh_vbf_{hhdecay}_kvm1p21_k2v1p94_klm0p94_madgraph",
-            # f"hh_vbf_{hhdecay}_kvm1p6_k2v2p72_klm1p36_madgraph",
-            # f"hh_vbf_{hhdecay}_kvm1p83_k2v3p57_klm3p39_madgraph",
-            # f"hh_vbf_{hhdecay}_kv2p12_k2v3p87_klm5p96_madgraph",
-            # f"hh_vbf_{hhdecay}_kvm2p12_k2v3p87_klm5p96_madgraph",
-        ] if config.x.run == 3 else [
-            f"hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph",
-            # f"hh_vbf_{hhdecay}_kv1_k2v1_kl0_madgraph",
-            # f"hh_vbf_{hhdecay}_kv1_k2v1_kl2_madgraph",
-            # f"hh_vbf_{hhdecay}_kv1_k2v0_kl1_madgraph",
-            # f"hh_vbf_{hhdecay}_kv1_k2v2_kl1_madgraph",
-            # f"hh_vbf_{hhdecay}_kv0p5_k2v1_kl1_madgraph",
-            # f"hh_vbf_{hhdecay}_kv1p5_k2v1_kl1_madgraph",
+            *sm,
+            f"hh_vbf_{hhdecay}_kv1_k2v1_kl0_madgraph",
+            f"hh_vbf_{hhdecay}_kv1_k2v1_kl2_madgraph",
+            f"hh_vbf_{hhdecay}_kv1_k2v0_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv1_k2v2_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv0p5_k2v1_kl1_madgraph",
+            f"hh_vbf_{hhdecay}_kv1p5_k2v1_kl1_madgraph",
         ]
 
     dataset_names = DotDict.wrap({
@@ -183,7 +192,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "dy_tautau_m50toinf_0j_amcatnlo",  # NOTE comment out for triggerSF on split MC
                 "dy_ee_m50toinf_1j_amcatnlo",
                 "dy_tautau_m50toinf_0j_amcatnlo",
-                # "dy_ee_m50toinf_1j_amcatnlo",
+                "dy_ee_m50toinf_1j_amcatnlo",
                 "dy_mumu_m50toinf_1j_amcatnlo",
                 "dy_tautau_m50toinf_1j_amcatnlo",
                 "dy_ee_m50toinf_2j_amcatnlo",
@@ -249,7 +258,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 # "zz_pythia",
             ]),
             *config.x.if_era(run=3, year=[2024, 2025, 2026], values=[
-                "ww_sl_powheg",
+                # "ww_sl_powheg",
                 "ww_dl_powheg",
                 # "ww_fh_powheg",  # TODO: weird pyarrow error
                 "wz_wlnu_zll_powheg",
@@ -355,24 +364,32 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "h_vbf_hbb_powheg",
                 # "h_vbf_hbb_powheg",  # TODO fails for gatja because zero sized
                 "h_vbf_hww2l2nu_powheg",
-                # "h_ggf_hzg_zll_powheg",  # probably empty in DL SR
+                "h_ggf_hzg_zll_powheg",  # probably empty in DL SR
                 "zh_zll_hbb_powheg",
-                # "zh_zll_hcc_powheg",  # 0.18 events in DL postEE analysis region
-                # "zh_hww2l2nu_powheg", # NOTE: commented out for 2024
-                "zh_gg_zll_hbb_powheg",  # TODO
-                # "zh_gg_zqq_hbb_powheg",  # NOTE: only 4 events in 2025
-                # "zh_gg_znunu_hbb_powheg",  # empty in DL (< 0.01 events in postEE)
-                # "zh_gg_zll_hcc_powheg",  # 0.05 events in DL postEE analysis region
-                # "wph_wqq_hbb_powheg",  # basically empty in DL (< 0.01 events in postEE)
+                "zh_zll_hcc_powheg",  # 0.18 events in DL postEE analysis region
+                "zh_hww2l2nu_powheg",  # NOTE: commented out for 2024
+                "zh_gg_zll_hbb_powheg",
+                # empty in DL (< 0.01 events in postEE)
+                "zh_gg_znunu_hbb_powheg",
+                "zh_gg_zll_hcc_powheg",  # 0.05 events in DL postEE analysis region
+                # basically empty in DL (< 0.01 events in postEE)
+                "wph_wqq_hbb_powheg",
                 "wph_wlnu_hbb_powheg",
-                # "wph_wqq_hcc_powheg",  # basically empty in DL (< 0.01 events in postEE)
-                # "wph_wlnu_hcc_powheg",  # basically empty in DL (< 0.01 events in postEE)
-                # "wph_hzg_zll_powheg",  # basically empty in DL (< 0.01 events in postEE)
-                # "wmh_wqq_hbb_powheg",  # basically empty in DL (< 0.01 events in postEE)
+                # basically empty in DL (< 0.01 events in postEE)
+                "wph_wqq_hcc_powheg",
+                # basically empty in DL (< 0.01 events in postEE)
+                "wph_wlnu_hcc_powheg",
+                # basically empty in DL (< 0.01 events in postEE)
+                "wph_hzg_zll_powheg",
+                # basically empty in DL (< 0.01 events in postEE)
+                "wmh_wqq_hbb_powheg",
                 "wmh_wlnu_hbb_powheg",
-                # "wmh_wqq_hcc_powheg",  # basically empty in DL (< 0.01 events in postEE)
-                # "wmh_wlnu_hcc_powheg",  # basically empty in DL (< 0.01 events in postEE)
-                # "wmh_hzg_zll_powheg",  # basically empty in DL (< 0.01 events in postEE)
+                # basically empty in DL (< 0.01 events in postEE)
+                "wmh_wqq_hcc_powheg",
+                # basically empty in DL (< 0.01 events in postEE)
+                "wmh_wlnu_hcc_powheg",
+                # basically empty in DL (< 0.01 events in postEE)
+                "wmh_hzg_zll_powheg",
                 "tth_hbb_dl_powheg",
                 "tth_hbb_sl_powheg",
                 "tth_hbb_fh_powheg",
@@ -405,12 +422,12 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
         ],
         # hh_ggf_{hhdecay}_kl1_kt1_powheg
         # "hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph"
-        # "hh_ggf": [
-        #     *ggf_samples("hbb_hvvqqlnu"),
-        #     *ggf_samples("hbb_hvv2l2nu"),
-        #     *ggf_samples("hbb_htt"),
-        #     *config.x.if_era(run=3, values=ggf_samples("hbb_hvv")),
-        # ],
+        "hh_ggf": [
+            *ggf_samples("hbb_hvvqqlnu"),
+            *ggf_samples("hbb_hvv2l2nu"),
+            *ggf_samples("hbb_htt"),
+            *config.x.if_era(run=3, values=ggf_samples("hbb_hvv")),
+        ],
         "hh_vbf": [
             # *vbf_samples("hbb_hvvqqlnu"),
             *vbf_samples("hbb_hvv2l2nu"),
@@ -597,6 +614,7 @@ def configure_hbw_datasets(
     config: od.Config,
     limit_dataset_files: int | None = None,
     add_dataset_extensions: bool = False,
+    # split_data_in_era: bool = True,
     split_data_in_era: bool = False,
 ):
     # allow usage of UHH campaign
@@ -624,6 +642,9 @@ def configure_hbw_datasets(
 
         if dataset.name.startswith("tt_"):
             dataset.add_tag("is_ttbar")
+
+        if dataset.name.startswith("ttbb_"):
+            dataset.add_tag("is_ttbar_bb")
 
         if dataset.name.startswith("dy_"):
             dataset.add_tag("is_v_jets")
@@ -746,52 +767,50 @@ def configure_hbw_datasets(
         for dataset in config.datasets:
             if not dataset.name.startswith("data_"):
                 continue
-            remove_proc = list(dataset.processes)[0]
             if dataset.name.endswith("c"):
                 try:
                     dataset.add_process(config.x.procs.n.data_2024_c)
                 except Exception as e:  # noqa
                     from hbw.util import debugger
                     debugger()  # noqa
-                dataset.remove_process(remove_proc)
+                # dataset.remove_process(remove_proc)
 
             elif dataset.name.endswith("d"):
                 dataset.add_process(config.x.procs.n.data_2024_d)
-                dataset.remove_process(remove_proc)
+                # dataset.remove_process(remove_proc)
 
             elif dataset.name.endswith("e"):
                 dataset.add_process(config.x.procs.n.data_2024_e)
-                dataset.remove_process(remove_proc)
+                # dataset.remove_process(remove_proc)
 
             elif dataset.name.endswith("f"):
                 dataset.add_process(config.x.procs.n.data_2024_f)
-                dataset.remove_process(remove_proc)
+                # dataset.remove_process(remove_proc)
 
             elif dataset.name.endswith("g"):
                 dataset.add_process(config.x.procs.n.data_2024_g)
-                dataset.remove_process(remove_proc)
+                # dataset.remove_process(remove_proc)
 
             elif dataset.name.endswith("h"):
                 dataset.add_process(config.x.procs.n.data_2024_h)
-                dataset.remove_process(remove_proc)
+                # dataset.remove_process(remove_proc)
 
             elif dataset.name.endswith("i"):
                 dataset.add_process(config.x.procs.n.data_2024_i)
-                dataset.remove_process(remove_proc)
+                # dataset.remove_process(remove_proc)
 
-        #     data_2024_eras = ("c", "d", "e", "f", "g", "h", "i")
+            data_2024_eras = ("c", "d", "e", "f", "g", "h", "i")
 
-        #     for dataset in config.datasets:
-        #         if not dataset.name.startswith("data_"):
-        #             continue
-
-        #         for era in data_2024_eras:
-        #             if dataset.name.endswith(era):
-        #                 old_proc = list(dataset.processes)[0]
-        #                 new_proc = getattr(config.x.procs.n, f"data_era_{era}")
-        #                 dataset.add_process(new_proc)
-        #                 dataset.remove_process(old_proc)
-        #                 break   # <- important: stop after matching the correct era
+            for dataset in config.datasets:
+                if not dataset.name.startswith("data_"):
+                    continue
+                for era in data_2024_eras:
+                    if dataset.name.endswith(era):
+                        old_proc = list(dataset.processes)[0]
+                        new_proc = getattr(config.x.procs.n, f"data_era_{era}")
+                        dataset.add_process(new_proc)
+                        dataset.remove_process(old_proc)
+                        break   # <- important: stop after matching the correct era
 
 
 def get_custom_hh_2017_datasets(

@@ -4,12 +4,11 @@
 Configuration of the Run 2 HH -> bbWW processes.
 """
 
-from order import Process
-import order as od
-import law
-
-from scinum import Number
 from hbw.config.styling import color_palette
+from scinum import Number
+import law
+import order as od
+
 
 logger = law.logger.get_logger(__name__)
 
@@ -85,6 +84,7 @@ def configure_hbw_processes(config: od.Config):
     config.add_process(config.x.procs.n.v_lep)
     config.add_process(config.x.procs.n.background)
     config.add_process(config.x.procs.n.other)
+    config.add_process(config.x.procs.n.h_other)
     config.add_process(config.x.procs.n.hh_other)
     config.add_process(config.x.procs.n.tt_custom)
     config.add_process(config.x.procs.n.ttbb_custom)
@@ -92,9 +92,10 @@ def configure_hbw_processes(config: od.Config):
     config.add_process(config.x.procs.n.tt2b_custom)
     config.add_process(config.x.procs.n.tt_bb_custom)
     minor = config.add_process(config.x.procs.n.minor)
+    minor = config.add_process(config.x.procs.n.ml_bkg_hhh)
 
-    # # NOTE: I think this is unnecessary, but atm i like to keep it,
-    # # as I am not sure how the whole od.Process jungle behaves otehrwise
+    # NOTE: I think this is unnecessary, but atm i like to keep it,
+    # as I am not sure how the whole od.Process jungle behaves otehrwise
     # dataset_inst = config.get_dataset("tt_dl_powheg")
     # dataset_inst.add_process(config.x.procs.n.tt_custom)
     # dataset_inst = config.get_dataset("tt_sl_powheg")
@@ -340,11 +341,3 @@ def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_
 #             )
 #             apply_proc_settings(proc_inst, process_settings)
 #             set_proc_attr(sub_process_inst, "sub_process_class_factor", sub_process_class_factors.get(proc, 1))
-
-
-matched_top = Process(name="matched_top", id=9911,
-                      label="Top matched", color=(255, 0, 0))
-matched_higgs = Process(name="matched_higgs", id=9912,
-                        label="Higgs matched", color=(255, 140, 0))
-unmatched = Process(name="unmatched", id=9913,
-                    label="Unmatched", color=(0, 150, 0))

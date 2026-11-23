@@ -136,7 +136,7 @@ def add_config(
         # Very hard coded and not maintaianble atm --> Change at some point.
         import glob
 
-        BASE = "/data/dust/user/markusla/public/hh2bbww/mcproduction/samples/GF_HHH_c3_0_d4_99/Run3Summer24"
+        BASE = "/data/dust/user/markusla/public/hh2bbww/mcproduction/samples/GF_HHH_c3_m1p5_d4_m0p5/Run3Summer24"
 
         def get_local_dataset_lfns(dataset_inst, shift_inst, dataset_key):
             files = sorted(
@@ -272,15 +272,18 @@ def add_config(
         cfg.x.luminosity = Number(109820, {
             # https://twiki.cern.ch/twiki/bin/view/CMS/LumiRecommendationsRun3
             "lumi_13p6TeV_2024": 0.016j,
+            "lumi_13p6TeV_correlated": 0.012j,
         })
     elif year == 2025:
         cfg.x.luminosity = Number(110580, {
             # https://twiki.cern.ch/twiki/bin/view/CMS/LumiRecommendationsRun3
             "lumi_13p6TeV_2025": 0.05j,
+            "lumi_13p6TeV_correlated": 0.012j,
         })
     elif year == 2026:
         cfg.x.luminosity = Number(25310, {
             "lumi_13p6TeV_2026": 0.05j,  # NOTE: taken from 2025 no official recommendation yet
+            "lumi_13p6TeV_correlated": 0.012j,
         })
     else:
         raise NotImplementedError(
@@ -818,7 +821,6 @@ def add_config(
                 # campaign="2024",
                 # working_point=ele_reco_wp_func,
                 working_point={
-                    # "RecoBelow20": lambda variable_map: variable_map["pt"] < 20.0,  not available in 2025 atm. ...
                     "Reco20to75": lambda variable_map: (variable_map["pt"] >= 20.0) & (variable_map["pt"] < 75.0),
                     "RecoAbove75": lambda variable_map: variable_map["pt"] >= 75.0,
                 },
@@ -1242,6 +1244,7 @@ def add_config(
     add_external("jet_veto_map", (cat_info.get_file(
         "jme", "jetvetomaps.json.gz"), "v1"))
     # btag scale factor
+# btag scale factor
     if year < 2024:
         add_external("btag_sf_corr", (cat_info.get_file(
             "btv", "btagging.json.gz"), "v1"))

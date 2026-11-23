@@ -38,6 +38,7 @@ from columnflow.tasks.framework.decorators import view_output_plots
 from columnflow.util import dev_sandbox, DotDict
 from columnflow.columnar_util import EMPTY_FLOAT
 from columnflow.tasks.ml import PrepareMLEvents, MergeMLEvents, MergeMLStats, MLTraining
+from columnflow.types import Any
 from hbw.tasks.base import HBWTask
 from columnflow.types import Any
 
@@ -492,7 +493,12 @@ class MLPreTraining(
                             raise e
 
         for process in events.keys():
-            events[process] = ak.concatenate(events[process])
+            try:
+                events[process] = ak.concatenate(events[process])
+            except Exception as e:
+                logger.error(
+                    f"Error occurred while concatenating events for process {process}: {e}")
+                raise e
         return dict(events)
 
     @law.decorator.log

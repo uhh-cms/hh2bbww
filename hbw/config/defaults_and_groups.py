@@ -31,7 +31,7 @@ def ml_inputs_producer(container):
         if container.has_tag("is_hh"):
             ml_inputs = "dl_ml_inputs"
         elif container.has_tag("is_hhh"):
-            ml_inputs = "gatja_inputs_jet_based_plus_b_jet_inputs_corrected_Higgs_Index_discrete_b"
+            ml_inputs = "hhh_ml_inputs"
     if container.has_tag("is_sl") and container.has_tag("is_resonant"):
         ml_inputs = "sl_res_ml_inputs"
     return ml_inputs
@@ -81,7 +81,7 @@ def default_producers(task_cls, container, task_params):
     """ Default producers chosen based on the Inference model and the ML Model """
 
     if task_params.get("ml_model") in ("GatjaTraining_MLClassifierBase_small_class_weights_05", "gatja_training"):
-        return ["gatja_event_weight", "gatja_inputs_jet_based_plus_b_jet_inputs_corrected_Higgs_Index_discrete_b"]
+        return ["gatja_event_weight", "gatja_scores_extern_evaluation"]
 
     # per default, use the ml_inputs and event_weights
     default_producers = ["event_weights",
@@ -425,9 +425,9 @@ def set_dl_config_defaults_and_groups(config_inst):
                 "figsize": (15, 10),
             },
             "legend_cfg": {
-                "ncols": 5,
-                "cf_entries_per_column": [0, 3, 3, 3, 4],  # start with empty col, then move data to front using cf_update_handles_labels  # noqa: E501
-                "cf_update_handles_labels": reorder_data_pos,
+                "ncols": 4,
+                # tt group | other bkg | Higgs bkg + other | signals + unc
+                "cf_entries_per_column": [4, 4, 3, 4],   # = 15 entries, 4 rows
                 "fontsize": 20,
                 "bbox_to_anchor": (0., 0., 1., 1.),
             },
@@ -458,9 +458,26 @@ def set_dl_config_defaults_and_groups(config_inst):
                 # "ylabel_fontsize": 30,
                 # "xlabel_fontsize": 30,
                 # "ylim": (2e-1, 6e7),
-                "ylim": (0, 2),
+                "ylim": (0.3, 1.7),
             },
 
+        },
+        "d01": {
+            "ax_cfg": {
+                # push the ceiling up (default may be too close to 1e5) — gives the legend clean whitespace above the curves  # noqa: E501
+                "ylim": (2e-2, 1e7),
+            },
+            "legend_cfg": {
+                "ncols": 2,       # match doc6's 2-column layout — this is what keeps it compact/short
+                "fontsize": 16,   # slightly smaller if it's still a touch too tall
+                # no bbox_to_anchor override — let it default to the standard upper-right-inside placement like doc6
+            },
+            "rax_cfg": {
+                # "ylabel_fontsize": 30,
+                # "xlabel_fontsize": 30,
+                # "ylim": (2e-1, 6e7),
+                "ylim": (0.3, 1.7),
+            },
         },
         "gatja": {
             "legend_cfg": {
@@ -468,12 +485,12 @@ def set_dl_config_defaults_and_groups(config_inst):
                 "cf_entries_per_column": [0, 3, 4, 4, 3],  # start with empty col, then move data to front using cf_update_handles_labels  # noqa: E501
                 "fontsize": 12,
             },
-            "ax_cfg": {
-                # "ylabel_fontsize": 30,
-                # "xlabel_fontsize": 30,
-                # "ylim": (2e-1, 6e7),
-                "ylim": (0, 0.7),
-            },
+            # "ax_cfg": {
+            #     # "ylabel_fontsize": 30,
+            #     # "xlabel_fontsize": 30,
+            #     # "ylim": (2e-1, 6e7),
+            #     "ylim": (0, 0.7),
+            # },
         },
         "postfit_merged": {
             "gridspec_cfg": {
