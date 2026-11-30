@@ -152,6 +152,9 @@ class DenseModelMixin(object):
                 alpha=self.focal_loss_alpha,
                 gamma=self.focal_loss_gamma,
             )
+        if self.loss == "mse":
+            model_compile_kwargs["loss"] = "mean_squared_error"
+
         model.compile(**model_compile_kwargs)
 
         return model
@@ -345,32 +348,54 @@ class ClassicModelFitMixin(CallbacksBase):
 
     def get_c2st_weights(self, data):
         data_arrays = []
-        mc_arrays = []
+        other_mc_arrays = []
+
+        self.target_node = getattr(self, "target_node", None)
+        if self.target_node is not None and self.target_node not in self.train_nodes:
+            raise ValueError(f"Unknown target node: {self.target_node}")
+        elif self.target_node is not None:
+            target_ml_id = self.train_nodes[self.target_node]["ml_id"]
+            target_mc_arrays = []
 
         for proc_inst, arrays in data.items():
             if "data" in proc_inst.name:
                 data_arrays.append(arrays)
+            elif target_ml_id is not None and proc_inst.x("ml_id", None) == target_ml_id:
+                target_mc_arrays.append(arrays)
             else:
-                mc_arrays.append(arrays)
+                other_mc_arrays.append(arrays)
 
-        if not data_arrays or not mc_arrays:
+        if not data_arrays or not other_mc_arrays:
             raise ValueError("C2ST weighting requires Data and MC processes")
 
         # C2ST weighting
         n_data = sum(len(arrays.weights) for arrays in data_arrays)
-        n_mc = sum(len(arrays.weights) for arrays in mc_arrays)
+        n_mc = sum(len(arrays.weights) for arrays in other_mc_arrays)
 
         mc_sum_weights = sum(
-            np.sum(np.maximum(arrays.weights, 0.0))
-            for arrays in mc_arrays
+            np.sum(arrays.weights)
+            for arrays in other_mc_arrays
         )
+        if self.target_node is not None:
+            n_mc += sum(len(arrays.weights) for arrays in target_mc_arrays)
+            mc_sum_weights_target = sum(
+                np.sum(arrays.weights)
+                for arrays in target_mc_arrays
+            )
 
         if n_data == 0:
             raise ValueError("Cannot calculate C2ST weights without data events")
         if mc_sum_weights <= 0:
             raise ValueError("MC weight sum must be positive")
 
-        c_mc = n_data / mc_sum_weights
+        if getattr(self, "shape_only", False):
+            if self.target_node is not None:
+                c_mc = (n_data - mc_sum_weights) / mc_sum_weights_target
+            else:
+                c_mc = n_data / mc_sum_weights
+        else:
+            c_mc = 1
+
         c_global = (n_data + n_mc) / (2.0 * n_data)
 
         weights = {}
@@ -382,9 +407,19 @@ class ClassicModelFitMixin(CallbacksBase):
                     dtype=np.float32,
                 )
             else:
-                weights[proc_inst] = (
-                    np.maximum(arrays.weights, 0.0) * c_mc * c_global
-                ).astype(np.float32)
+                if target_ml_id is None:
+                    weights[proc_inst] = (
+                        arrays.weights * c_mc * c_global
+                    ).astype(np.float32)
+                else:
+                    if proc_inst.x("ml_id", None) == target_ml_id:
+                        weights[proc_inst] = (
+                            arrays.weights * c_mc * c_global
+                        ).astype(np.float32)
+                    else:
+                        weights[proc_inst] = (
+                            arrays.weights * c_global
+                        ).astype(np.float32)
 
         # Signed DCTR weighting
         loss_signs = getattr(self, "loss_signs", None)

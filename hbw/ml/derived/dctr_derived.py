@@ -261,3 +261,14 @@ dctr_24_dy_2d = dctr_24_2d.derive("dctr_24_dy_2d")
 dctr_24_dy_2d_ensemble = dctr_24_dy_2d.derive("dctr_24_dy_2d_ensemble", cls_dict={
     "ensemble_size": 10,
 })
+dctr_test = dctr_24_dy_2d_ensemble.derive("dctr_test", cls_dict={
+    "epochs": 2,
+    "preparation_producer_name": "prepml_dyvr_mumuV2_njlq3",
+})
+dctr_mse = dctr_24_dy.derive("dctr_mse", cls_dict={
+    "loss": "mse",
+    "shape_only": True,
+    "target_node": "dy_only",
+    "negative_weights": "nothing",
+    "preparation_producer_name": "prepml_dyvr_mumuV03",
+})

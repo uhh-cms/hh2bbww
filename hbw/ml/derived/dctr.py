@@ -78,6 +78,8 @@ class DenseClassifierDCTR(DenseModelMixin, ClassicModelFitMixin, MLClassifierBas
     _default__dropout: float = 0.0
     _default__learningrate: float = 0.0050
     _default__weighting: str = "c2st"
+    _default__shape_only: bool = True
+    _default__target_node: str | None = None
     _default__optimizer: str = "sgd"
 
     # overwriting ModelFitMixin parameters
@@ -96,8 +98,8 @@ class DenseClassifierDCTR(DenseModelMixin, ClassicModelFitMixin, MLClassifierBas
     bookkeep_params: set[str] = {
         # base params
         "data_loader", "input_features", "train_val_test_split",
-        "processes", "sub_process_class_factors", "class_factors", "train_nodes", "loss_signs",
-        "negative_weights", "folds", "weighting",
+        "target_node", "processes", "sub_process_class_factors", "class_factors", "train_nodes", "loss_signs",
+        "negative_weights", "folds", "weighting", "shape_only",
         # DenseModelMixin
         "activation", "layers", "dropout", "learningrate", "batchnorm",
         "l2regularization", "optimizer", "input_batchnorm",
@@ -109,7 +111,8 @@ class DenseClassifierDCTR(DenseModelMixin, ClassicModelFitMixin, MLClassifierBas
     # parameters that can be overwritten via command line
     settings_parameters: set[str] = {
         # base params
-        "processes", "class_factors", "sub_process_class_factors", "loss_signs", "weighting",
+        "target_node", "processes", "class_factors", "sub_process_class_factors",
+        "loss_signs", "weighting", "shape_only",
         # DenseModelMixin
         "activation", "layers", "dropout", "learningrate", "batchnorm",
         "input_batchnorm", "l2regularization", "optimizer",
