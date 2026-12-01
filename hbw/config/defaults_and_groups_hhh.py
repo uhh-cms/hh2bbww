@@ -17,6 +17,8 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
         "dl12": ["hhh_4b2w_2l2nu_c30_d40", "tthh_4b", "vhh_4b", "other", "h", "ttv", "vv", "w_lnu", "st", "dy", "tt_cc", "tt_lf", "ttbb_b", "ttbb_2b", "ttbb_bb"],  # noqa: E501
         "dl15": ["hhh_4b2w_2l2nu_c30_d40", "tthh_4b", "vhh_4b", "other", "h", "ttv", "vv", "w_lnu", "st", "dy", "ttbb_custom", "tt_custom"],  # noqa: E501
         "dl20": ["hhh_4b2w_2l2nu_c30_d40", "tthh", "vhh_4b", "other", "h", "ttv", "vv", "w_lnu", "st", "dy", "ttb_custom", "tt2b_custom", "tt_bb_custom", "tt_custom"],  # noqa: E501
+        "dl22": ["hhh_4b2w_2l2nu_c30_d40", "tthh", "vhh_4b", "other", "h_other", "tth", "ttv", "vv", "w_lnu", "st", "dy", "ttb_custom", "tt2b_custom", "tt_bb_custom", "tt_custom"],  # noqa: E501
+        "dl23": ["hhh_4b2w_2l2nu_c30_d40", "tthh", "vhh_4b", "other", "h_other", "tth", "ttv", "vv", "w_lnu", "st", "dy", "tt"],  # noqa: E501
         "dl0": ["hhh_4b2w_2l2nu_c30_d40", "tthh_4b", "vhh_4b", "other", "h", "ttv", "vv", "w_lnu", "st", "dy", "ttb_custom", "tt2b_custom", "tt_bb_custom", "tt_custom"],  # noqa: E501
         "dl1": ["hhh_4b2w_2l2nu_c30_d40", "tthh_4b", "vhh_4b", "hh", "other", "h", "ttv", "vv", "w_lnu", "st", "dy", "ttbb", "tt"],  # noqa: E501
         "dl3": ["hhh_4b2w_2l2nu_c30_d40", "hh_vbf_kv1_k2v1_kl1", "hh_ggf_kl1_kt1", "tthh_4b", "vhh_4b", "other", "h", "ttv", "vv", "vvv", "ttvv", "w_lnu", "st", "dy", "ttbb", "tt"],  # noqa: E501
@@ -32,7 +34,7 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
         remove_generator = lambda x: x.replace("_powheg", "").replace("_madgraph", "").replace("_amcatnlo", "").replace("_pythia8", "").replace("4f_", "")  # noqa: E501
         config_inst.x.process_groups[f"datasets_{proc}"] = [remove_generator(dataset) for dataset in datasets]
 
-    for group in ("dl20", "dl0", "dl1", "dl3"):  # noqa: E501
+    for group in ("dl20", "dl22", "dl23", "dl0", "dl1", "dl3"):  # noqa: E501
         config_inst.x.process_groups[f"d{group}"] = ["data"] + config_inst.x.process_groups[group]
 
     # category groups for conveniently looping over certain categories
@@ -57,12 +59,28 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
         "tt_bkg": bracket_expansion(["sr__3b__ml_tt_custom"]),
     }
 
+    from hbw.inference.inf_dl_trih import systematics as systs
+    config_inst.x.shift_sources = {
+        "jer": ["nominal", "jer_up", "jer_down"],
+        "hhh_up": systs.hhh_shape_ffn_full,
+        # "shape_hhh_up": [f"syst_up" for syst in systs.hhh_shape_ffn_full],
+    }
+
     # variable groups for conveniently looping over certain variables
     # (used during plotting)
     from hbw.ml.derived.ml_dl_dih import input_features as ml_inputs
     from hbw.ml.derived.ml_dl_trih import input_features as ml_input_trih
     config_inst.x.variable_groups = {
         "hhh_ml_inputs": ml_input_trih.expanded_hhh_inputs,
+        "kinematics": bracket_expansion([
+            "{lepton0,lepton1,jet0,fatjet0}_{pt,eta,phi}",
+            "mli_discrete_b_score_sum",
+            "mli_hb_candidate{1,2,3,4}_discrete_b_score",
+        ]),
+        "checkJME": bracket_expansion([
+            "{lepton0, lepton1, jet0, jet1, jet2, jet3}_{pt, eta, phi}", "n_jet",
+            "n_btag", "n_jet_pt25", "mli_min_dr_lb", "mli_met_pt",
+        ]),
     }
 
     # add all groups from ml inputs to variable groups
@@ -86,6 +104,9 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
         },
         "more_legend": {
             "whitespace_fraction": 0.45,
+        },
+        "remove_neg": {
+            "remove_negative": True,
         },
         "data_mc_plots": {
             "remove_negative": True,

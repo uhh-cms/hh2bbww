@@ -14,6 +14,7 @@ from columnflow.util import maybe_import, DotDict
 # from hbw.ml.mixins import DenseModelMixin, ModelFitMixin
 # from hbw.config.styling import color_palette
 from hbw.ml.derived.dl import DenseClassifierDL
+from hbw.ml.GATJA.evaluation_gatja import Models_Gatja_24_25
 
 
 np = maybe_import("numpy")
@@ -40,7 +41,7 @@ hhh_train_procs = [
 
 processes = DotDict({
     "backgrounds_v0": [
-        "st", "dy", "h", "tt_custom", "ttbb_custom", # "tthh"  # "tt_bb_custom", "tt2b_custom", "ttb_custom" # "ttbb_custom",  # "tthh_4b",   # "vhh_4b",  # noqa E501
+        "st", "dy", "h", "tt_custom", "ttbb_custom",  # "tthh"  # "tt_bb_custom", "tt2b_custom", "ttb_custom" # "ttbb_custom",  # "tthh_4b",   # "vhh_4b",  # noqa E501
     ],
     "hhh": [
         "hhh_4b2w_2l2nu_c30_d40",
@@ -114,15 +115,13 @@ input_features = DotDict({
         "mli_hb_candidate4_pt",
         "mli_hb_candidate4_eta",
     ],
-    "gatja_scores": [
-        f"gatja_output_{i}" for i in range(23)
-    ],
+    "gatja_scores": [f"gatja_output_{i}" for i in range(24)],
 })
 input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
 
-# input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
+input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
 input_features[
-    "gatja_inputs_jet_based_plus_b_jet_inputs_corrected_Higgs_Index_discrete_b"
+    "gatja_input_features"
 ] = (
     input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
 )
@@ -142,7 +141,8 @@ configs = DotDict({
 # ----------------------- BASELINE BINARY MODELS FOR HHH SIGNAL ------------------------------
 
 Bin = DenseClassifierDL.derive("Bin", cls_dict={
-    "input_features": input_features["gatja_inputs"],
+    # "input_features": input_features["gatja_inputs"],
+    "input_features": input_features["expanded_hhh_inputs"],
     "processes": [
         *processes.hhh,
         *processes.backgrounds_v0,
@@ -184,6 +184,28 @@ Bin = DenseClassifierDL.derive("Bin", cls_dict={
     "epochs": 100,
     "preparation_producer_name": "prepml_geq3b",
 })
+
+
+class BinaryBase_changed_24_25(Bin):
+    gatja_alias = None
+
+    def training_producers(self, analysis_inst, requested_producers):
+        return ["event_weights", "hhh_dl_ml_inputs", "gatja_input_features"]
+
+    def evaluation_producers(self, analysis_inst, requested_producers):
+        return [f"gatja_scores_from_evaluation_{self.gatja_alias}", "hhh_dl_ml_inputs"]
+
+    def training_configs(self, requested_configs):
+        return ["c24v15", "c25v15"]
+
+
+for alias, m in Models_Gatja_24_25.items():
+    BinaryBase_changed_24_25.derive(f"BinaryBase_24_25_{alias}", cls_dict={
+        "gatja_alias": alias,
+        "preparation_producer_name": f"prepml_geq3b_gatja_{alias}",
+        "preparation_producer_in_ml_evaluation": False,
+        "input_features": input_features["gatja_inputs"],
+    })
 
 # ----------------------- BASELINE BINARY MODELS FOR Boosted HHH SIGNAL ------------------------------
 
@@ -267,8 +289,30 @@ Cat_3b = DenseClassifierDL.derive("Cat_3b", cls_dict={
     "input_features": input_features["gatja_inputs"],
 })
 
+
+class Cat_3b_changed_24_25(Cat_3b):
+    gatja_alias = None
+
+    def training_producers(self, analysis_inst, requested_producers):
+        return ["event_weights", "hhh_dl_ml_inputs", "gatja_input_features"]
+
+    def evaluation_producers(self, analysis_inst, requested_producers):
+        return [f"gatja_scores_from_evaluation_{self.gatja_alias}", "hhh_dl_ml_inputs"]
+
+    def training_configs(self, requested_configs):
+        return ["c24v15", "c25v15"]
+
+
+for alias, m in Models_Gatja_24_25.items():
+    Cat_3b_changed_24_25.derive(f"Cat_3b_24_25_{alias}", cls_dict={
+        "gatja_alias": alias,
+        "preparation_producer_name": f"prepml_eq3b_gatja_{alias}",
+        "preparation_producer_in_ml_evaluation": False,
+        "input_features": input_features["gatja_inputs"],
+    })
+
 Cat_4b = DenseClassifierDL.derive("Cat_4b", cls_dict={
-    "preparation_producer_name": "prepml_ge4b",
+    "preparation_producer_name": "prepml_geq4b",
     "processes": (
         *processes.hhh,
         "tthh",
@@ -297,4 +341,27 @@ Cat_4b = DenseClassifierDL.derive("Cat_4b", cls_dict={
         "tth": 2,
     },
     "input_features": input_features["gatja_inputs"],
+    # "input_features": input_features["expanded_hhh_inputs"],
 })
+
+
+class Cat_4b_changed_24_25(Cat_4b):
+    gatja_alias = None
+
+    def training_producers(self, analysis_inst, requested_producers):
+        return ["event_weights", "hhh_dl_ml_inputs", "gatja_input_features"]
+
+    def evaluation_producers(self, analysis_inst, requested_producers):
+        return [f"gatja_scores_from_evaluation_{self.gatja_alias}", "hhh_dl_ml_inputs"]
+
+    def training_configs(self, requested_configs):
+        return ["c24v15", "c25v15"]
+
+
+for alias, m in Models_Gatja_24_25.items():
+    Cat_4b_changed_24_25.derive(f"Cat_4b_24_25_{alias}", cls_dict={
+        "gatja_alias": alias,
+        "preparation_producer_name": f"prepml_geq4b_gatja_{alias}",
+        "preparation_producer_in_ml_evaluation": False,
+        "input_features": input_features["gatja_inputs"],
+    })

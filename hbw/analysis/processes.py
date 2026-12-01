@@ -21,7 +21,7 @@ def modify_cmsdb_processes():
     from cmsdb.processes import (
         data, data_met,
         qcd_mu, qcd_em, qcd_bctoe,
-        tt, ttv, st, w_lnu, vv, h,
+        tt, ttv, st, w_lnu, vv, h, bbh, ttvh,
         dy, dy_m4to10, dy_m10to50, dy_m50toinf, dy_m50toinf_0j, dy_m50toinf_1j, dy_m50toinf_2j,
         dy_ee, dy_ee_m10to50, dy_ee_m50toinf, dy_ee_m50toinf_0j, dy_ee_m50toinf_1j, dy_ee_m50toinf_2j,
         dy_mumu, dy_mumu_m10to50, dy_mumu_m50toinf, dy_mumu_m50toinf_0j, dy_mumu_m50toinf_1j, dy_mumu_m50toinf_2j,
@@ -176,6 +176,14 @@ def modify_cmsdb_processes():
         label="background",
         color=color_palette["blue"],
     )
+    # __import__("IPython").embed()  # noqa
+    ml_bkg_hhh = create_parent_process(  # noqa: F841
+        [tt_custom, ttbb_custom, dy, st, h, ttv],
+        name="ml_bkg_hhh",
+        id=2384976873,
+        label="background",
+        color=color_palette["blue"],
+    )
 
     other = create_parent_process(  # noqa: F841
         [ttvv, tttt, vvv],
@@ -183,6 +191,14 @@ def modify_cmsdb_processes():
         id=99998,
         label="other",
         color=color_palette["grey"],
+    )
+
+    h_other = create_parent_process(  # noqa: F841
+        [thq, thw, h_ggf, h_vbf, vh, bbh, ttvh],
+        name="h_other",
+        id=23647952,
+        label="h_other",
+        color="#c8c8c8",
     )
 
     minor = create_parent_process(  # noqa: F841

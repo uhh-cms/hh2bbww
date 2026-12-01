@@ -751,17 +751,41 @@ def add_config(
             # campaign="2024",
             working_point="Tight",
         )
-        cfg.x.electron_reco_sf_names = ElectronSFConfig(
-            correction="Electron-ID-SF",
-            campaign=electron_sf_campaign,
-            # campaign="2024",
-            # working_point=ele_reco_wp_func,
-            working_point={
-                "RecoBelow20": lambda variable_map: variable_map["pt"] < 20.0,
-                "Reco20to75": lambda variable_map: (variable_map["pt"] >= 20.0) & (variable_map["pt"] < 75.0),
-                "RecoAbove75": lambda variable_map: variable_map["pt"] >= 75.0,
-            },
-        )
+        # cfg.x.electron_reco_sf_names = ElectronSFConfig(
+        #     correction="Electron-ID-SF",
+        #     campaign=electron_sf_campaign,
+        #     # campaign="2024",
+        #     # working_point=ele_reco_wp_func,
+        #     working_point={
+        #         "RecoBelow20": lambda variable_map: variable_map["pt"] < 20.0,
+        #         "Reco20to75": lambda variable_map: (variable_map["pt"] >= 20.0) & (variable_map["pt"] < 75.0),
+        #         "RecoAbove75": lambda variable_map: variable_map["pt"] >= 75.0,
+        #     },
+        # )
+        if year <= 2024:
+            cfg.x.electron_reco_sf_names = ElectronSFConfig(
+                correction="Electron-ID-SF",
+                campaign=electron_sf_campaign,
+                # campaign="2024",
+                # working_point=ele_reco_wp_func,
+                working_point={
+                    "RecoBelow20": lambda variable_map: variable_map["pt"] < 20.0,
+                    "Reco20to75": lambda variable_map: (variable_map["pt"] >= 20.0) & (variable_map["pt"] < 75.0),
+                    "RecoAbove75": lambda variable_map: variable_map["pt"] >= 75.0,
+                },
+            )
+        if year == 2025:
+            cfg.x.electron_reco_sf_names = ElectronSFConfig(
+                correction="Electron-ID-SF",
+                campaign=electron_sf_campaign,
+                # campaign="2024",
+                # working_point=ele_reco_wp_func,
+                working_point={
+                    # "RecoBelow20": lambda variable_map: variable_map["pt"] < 20.0,  not available in 2025 atm. ...
+                    "Reco20to75": lambda variable_map: (variable_map["pt"] >= 20.0) & (variable_map["pt"] < 75.0),
+                    "RecoAbove75": lambda variable_map: variable_map["pt"] >= 75.0,
+                },
+            )
         # else:
         #     cfg.x.electron_sf_names = ElectronSFConfig(
         #         correction="Electron-ID-SF",
@@ -1174,7 +1198,7 @@ def add_config(
 
     # muon scale factors
     add_external("muon_sf", (cat_info.get_file("muo", "muon_Z.json.gz"), "v2"))
-    add_external("muon_low_pt_sf", (cat_info.get_file("muo", "muon_JPsi.json.gz"), "v1"))
+    # add_external("muon_low_pt_sf", (cat_info.get_file("muo", "muon_JPsi.json.gz"), "v1"))
     add_external("muon_sr", (cat_info.get_file("muo", "muon_scalesmearing.json.gz"), "v1"))
     add_external("muon_sr_tools", Ext(
         "/data/dust/user/letzerba/public/hh2bbww/jsons/muonscarekit-1c7426b5.tar.gz",
@@ -1250,7 +1274,7 @@ def add_config(
         )
     else:
         cfg.x.dy_recoil_config = DrellYanConfig(
-            era=cfg.x.cpn_tag,
+            era="2024",
             order="NLO",  # only when using v2
             correction="Recoil_correction_QuantileMapHist",
             unc_correction="Recoil_correction_Uncertainty",

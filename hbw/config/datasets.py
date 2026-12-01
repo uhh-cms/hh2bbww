@@ -172,7 +172,8 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 # NLO samples NOTE: In 2024 we only have them split into pt, therefore I am using those
                 "dy_ee_m50toinf_amcatnlo",
                 "dy_mumu_m50toinf_amcatnlo",
-                "dy_tautau_m50toinf_amcatnlo",
+                # "dy_tautau_m50toinf_amcatnlo",
+                # NotImplementedError: Process Producer dy_nlo_process_producer for dataset dy_t.. not implemented
                 "dy_ee_m10to50_amcatnlo",
                 "dy_mumu_m10to50_amcatnlo",
                 "dy_ee_m50toinf_0j_amcatnlo",
@@ -244,7 +245,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 # "zz_pythia",
             ]),
             *config.x.if_era(run=3, year=[2024, 2025, 2026], values=[
-                "ww_sl_powheg",
+                # "ww_sl_powheg",
                 "ww_dl_powheg",
                 # "ww_fh_powheg",  # TODO: weird pyarrow error
                 "wz_wlnu_zll_powheg",
@@ -262,19 +263,19 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
             "zzz_amcatnlo",
         ],
         "hhh": [
-        #     *config.x.if_era(run=3, cfg_tag="is_hhh", year=2023, values=[
-        #         "hhh_4b2w_c30_d40_amcatnlo",
-        #         "hhh_4b2w_c30_d499_amcatnlo",
-        #         "hhh_4b2w_c30_d4m1_amcatnlo",
-        #         "hhh_4b2w_c319_d419_amcatnlo",
-        #         "hhh_4b2w_c31_d40_amcatnlo",
-        #         "hhh_4b2w_c31_d42_amcatnlo",
-        #         "hhh_4b2w_c32_d4m1_amcatnlo",
-        #         "hhh_4b2w_c34_d49_amcatnlo",
-        #         "hhh_4b2w_c3m1_d40_amcatnlo",
-        #         "hhh_4b2w_c3m1_d4m1_amcatnlo",
-        #         "hhh_4b2w_c3m1p5_d4m0p5_amcatnlo",
-        #     ]),
+            #     *config.x.if_era(run=3, cfg_tag="is_hhh", year=2023, values=[
+            #         "hhh_4b2w_c30_d40_amcatnlo",
+            #         "hhh_4b2w_c30_d499_amcatnlo",
+            #         "hhh_4b2w_c30_d4m1_amcatnlo",
+            #         "hhh_4b2w_c319_d419_amcatnlo",
+            #         "hhh_4b2w_c31_d40_amcatnlo",
+            #         "hhh_4b2w_c31_d42_amcatnlo",
+            #         "hhh_4b2w_c32_d4m1_amcatnlo",
+            #         "hhh_4b2w_c34_d49_amcatnlo",
+            #         "hhh_4b2w_c3m1_d40_amcatnlo",
+            #         "hhh_4b2w_c3m1_d4m1_amcatnlo",
+            #         "hhh_4b2w_c3m1p5_d4m0p5_amcatnlo",
+            #     ]),
             *config.x.if_era(run=3, cfg_tag="is_hhh", year=[2024, 2025, 2026], values=[
                 "hhh_4b2w_2l2nu_c30_d4_custom",
                 "hhh_4b2w_2l2nu_c30_d499_custom",
@@ -361,7 +362,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 # "wph_wlnu_hcc_powheg",  # basically empty in DL (< 0.01 events in postEE)
                 # "wph_hzg_zll_powheg",  # basically empty in DL (< 0.01 events in postEE)
                 # "wmh_wqq_hbb_powheg",  # basically empty in DL (< 0.01 events in postEE)
-                "wmh_wlnu_hbb_powheg",
+                # "wmh_wlnu_hbb_powheg", # Problems when producing the plot
                 # "wmh_wqq_hcc_powheg",  # basically empty in DL (< 0.01 events in postEE)
                 # "wmh_wlnu_hcc_powheg",  # basically empty in DL (< 0.01 events in postEE)
                 # "wmh_hzg_zll_powheg",  # basically empty in DL (< 0.01 events in postEE)
@@ -395,12 +396,12 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
         ],
         # hh_ggf_{hhdecay}_kl1_kt1_powheg
         # "hh_vbf_{hhdecay}_kv1_k2v1_kl1_madgraph"
-        # "hh_ggf": [
-        #     *ggf_samples("hbb_hvvqqlnu"),
-        #     *ggf_samples("hbb_hvv2l2nu"),
-        #     *ggf_samples("hbb_htt"),
-        #     *config.x.if_era(run=3, values=ggf_samples("hbb_hvv")),
-        # ],
+        "hh_ggf": [
+            *ggf_samples("hbb_hvvqqlnu"),
+            *ggf_samples("hbb_hvv2l2nu"),
+            *ggf_samples("hbb_htt"),
+            *config.x.if_era(run=3, values=ggf_samples("hbb_hvv")),
+        ],
         "hh_vbf": [
             # *vbf_samples("hbb_hvvqqlnu"),
             *vbf_samples("hbb_hvv2l2nu"),
@@ -685,7 +686,7 @@ def configure_hbw_datasets(
                 dataset.x.jec_era = "RunCD"
 
         # NOTE copied from Johanna for btagging stuff
-        if config.campaign.x.year == 2024:
+        if config.campaign.x.year >= 2024:
             # TODO figure out which datasets should be grouped together;
             # for now, don't group any datasets together and treat each type of dataset separately
             config.x.btag_wp_eff_groups = [
@@ -734,7 +735,8 @@ def configure_hbw_datasets(
                 try:
                     dataset.add_process(config.x.procs.n.data_2024_c)
                 except Exception as e:  # noqa
-                    from hbw.util import debugger; debugger()  # noqa
+                    from hbw.util import debugger
+                    debugger()  # noqa
                 dataset.remove_process(remove_proc)
 
             elif dataset.name.endswith("d"):

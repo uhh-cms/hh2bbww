@@ -32,7 +32,7 @@ def ml_inputs_producer(container):
         elif container.has_tag("is_hhh"):
             # ml_inputs = "hhh_dl_ml_inputs"
             # ml_inputs = "gatja_scores"
-            ml_inputs = "gatja_inputs_jet_based_plus_b_jet_inputs_corrected_Higgs_Index_discrete_b"
+            ml_inputs = "gatja_input_features"
     if container.has_tag("is_sl") and container.has_tag("is_resonant"):
         ml_inputs = "sl_res_ml_inputs"
     return ml_inputs
@@ -79,8 +79,16 @@ def default_ml_model(task_cls, container, task_params):
 def default_producers(task_cls, container, task_params):
     """ Default producers chosen based on the Inference model and the ML Model """
 
-    if task_params.get("ml_model") in ("GatjaTraining_MLClassifierBase_small_class_weights_05", "gatja_training"):
-        return ["gatja_event_weight", "gatja_inputs_jet_based_plus_b_jet_inputs_corrected_Higgs_Index_discrete_b"]
+    # if task_params.get("ml_model") in ("GatjaTraining_MLClassifierBase_small_class_weights_05", "gatja_training"):
+    #     return ["gatja_event_weight", "gatja_input_features"]
+
+    if task_params.get("ml_model") in (
+        "Training_GATJA_Base",
+        # "GatjaTraining_MLClassifierBase_small_class_weights_075",
+        "gatja_training",
+    ):
+        return ["gatja_event_weight", "pre_ml_cats",
+                "gatja_input_features"]
 
     # per default, use the ml_inputs and event_weights
     default_producers = ["gatja_event_weight", "event_weights", "pre_ml_cats", ml_inputs_producer(container)]
@@ -121,7 +129,7 @@ def set_dl_config_defaults_and_groups(config_inst):
 
     config_inst.x.default_calibrator = default_calibrator(config_inst)
     config_inst.x.default_selector = default_selector(config_inst)
-    config_inst.x.default_reducer = "default"
+    config_inst.x.default_reducer = "default_hhh_gatja"
     config_inst.x.ml_inputs_producer = ml_inputs_producer(config_inst)
     config_inst.x.default_producer = default_producers
     config_inst.x.default_hist_producer = default_hist_producer(config_inst)

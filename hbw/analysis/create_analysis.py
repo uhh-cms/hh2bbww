@@ -53,6 +53,7 @@ def create_hbw_analysis(
         "$CF_BASE/sandboxes/venv_columnar.sh",
         # "$CF_BASE/sandboxes/venv_ml_tf.sh",
         "$HBW_BASE/sandboxes/venv_ml_plotting.sh",
+        "$HBW_BASE/sandboxes/venv_ml_gatja_gpu.sh",
         "$HBW_BASE/sandboxes/venv_onnx.sh",
     ]
 
@@ -426,7 +427,8 @@ def create_hbw_analysis(
         "hbw_parts": hbw_parts,
         "pre_reducer": pre_reducer_parts,
     }
-    from hbw.analysis.hist_hooks import add_hist_hooks, add_matching_hist_hooks
+    from hbw.analysis.hist_hooks import add_hist_hooks
+    from hbw.ml.GATJA.hist_hooks_gatja import add_matching_hist_hooks
     add_hist_hooks(analysis_inst)
     add_matching_hist_hooks(analysis_inst)  # Required for matched/unmatched histograms in GATJA score plots
 

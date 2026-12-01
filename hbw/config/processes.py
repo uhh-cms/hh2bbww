@@ -81,6 +81,7 @@ def configure_hbw_processes(config: od.Config):
     config.add_process(config.x.procs.n.v_lep)
     config.add_process(config.x.procs.n.background)
     config.add_process(config.x.procs.n.other)
+    config.add_process(config.x.procs.n.h_other)
     config.add_process(config.x.procs.n.hh_other)
     config.add_process(config.x.procs.n.tt_custom)
     config.add_process(config.x.procs.n.ttbb_custom)
@@ -88,6 +89,7 @@ def configure_hbw_processes(config: od.Config):
     config.add_process(config.x.procs.n.tt2b_custom)
     config.add_process(config.x.procs.n.tt_bb_custom)
     minor = config.add_process(config.x.procs.n.minor)
+    config.add_process(config.x.procs.n.ml_bkg_hhh)
 
     # NOTE: I think this is unnecessary, but atm i like to keep it,
     # as I am not sure how the whole od.Process jungle behaves otehrwise
@@ -101,29 +103,29 @@ def configure_hbw_processes(config: od.Config):
     dataset_inst.add_process(config.x.procs.n.ttbb_custom)
     dataset_inst = config.get_dataset("ttbb_sl_powheg")
     dataset_inst.add_process(config.x.procs.n.ttbb_custom)
-    dataset_inst = config.get_dataset("ttbb_fh_powheg")
-    dataset_inst.add_process(config.x.procs.n.ttbb_custom)
+    # dataset_inst = config.get_dataset("ttbb_fh_powheg")
+    # dataset_inst.add_process(config.x.procs.n.ttbb_custom)
 
     dataset_inst = config.get_dataset("ttbb_dl_powheg")
     dataset_inst.add_process(config.x.procs.n.tt_bb_custom)
     dataset_inst = config.get_dataset("ttbb_sl_powheg")
     dataset_inst.add_process(config.x.procs.n.tt_bb_custom)
-    dataset_inst = config.get_dataset("ttbb_fh_powheg")
-    dataset_inst.add_process(config.x.procs.n.tt_bb_custom)
+    # dataset_inst = config.get_dataset("ttbb_fh_powheg")
+    # dataset_inst.add_process(config.x.procs.n.tt_bb_custom)
 
     dataset_inst = config.get_dataset("ttbb_dl_powheg")
     dataset_inst.add_process(config.x.procs.n.ttb_custom)
     dataset_inst = config.get_dataset("ttbb_sl_powheg")
     dataset_inst.add_process(config.x.procs.n.ttb_custom)
-    dataset_inst = config.get_dataset("ttbb_fh_powheg")
-    dataset_inst.add_process(config.x.procs.n.ttb_custom)
+    # dataset_inst = config.get_dataset("ttbb_fh_powheg")
+    # dataset_inst.add_process(config.x.procs.n.ttb_custom)
 
     dataset_inst = config.get_dataset("ttbb_dl_powheg")
     dataset_inst.add_process(config.x.procs.n.tt2b_custom)
     dataset_inst = config.get_dataset("ttbb_sl_powheg")
     dataset_inst.add_process(config.x.procs.n.tt2b_custom)
-    dataset_inst = config.get_dataset("ttbb_fh_powheg")
-    dataset_inst.add_process(config.x.procs.n.tt2b_custom)
+    # dataset_inst = config.get_dataset("ttbb_fh_powheg")
+    # dataset_inst.add_process(config.x.procs.n.tt2b_custom)
 
     minor.label = "minor"
 
@@ -217,10 +219,22 @@ def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_
         sub_processes = process_settings.pop("sub_processes", None)
 
         if config_inst.has_process(proc_name):
-            logger.debug(f"update process {proc_name}")
-            if sub_processes:
-                raise NotImplementedError("Cannot re-assign sub-processes to already existing Process {proc_name}")
             proc_inst = config_inst.get_process(proc_name)
+
+            if sub_processes:
+                # names of sub-processes already attached to this process
+                existing_sub_process_names = set(proc_inst.processes.names())
+                requested_sub_process_names = set(sub_processes)
+
+                if existing_sub_process_names != requested_sub_process_names:
+                    raise NotImplementedError(
+                        f"Cannot re-assign sub-processes to already existing process '{proc_name}': "
+                        f"existing sub-processes {sorted(existing_sub_process_names)} do not match "
+                        f"requested sub-processes {sorted(requested_sub_process_names)}",
+                    )
+                # else: identical request, treat as a no-op re-setup (idempotent)
+
+            logger.debug(f"update process {proc_name}")
             apply_proc_settings(proc_inst, process_settings)
             set_proc_attr(proc_inst, "sub_process_class_factor", sub_process_class_factors.get(proc_name, 1))
         else:

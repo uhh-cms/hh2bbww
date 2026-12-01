@@ -98,7 +98,10 @@ default_process_colors = {
     "dy_m4to10": color_palette["darkgrey"],
     "ttv": color_palette["turqoise"],
     "vv": color_palette["blue"],
+    "tthh": "#4540C9",
+    "vhh_4b": "#4482C6",
     "other": color_palette["grey"],
+    "h_other": "#c8c8c8",
     "hh_ggf_hbb_htt": color_palette["grey"],
     "signal_ggf2": color_palette["black"],
     "signal_vbf2": color_palette["grey"],
@@ -187,6 +190,7 @@ default_labels = {
     "hh_vbf_hbb_hww_kv1_k2v1_kl1": r"$HH_{VBF}\rightarrow bbWW$",
     "hh_ggf_hbb_hzz_kl1_kt1": r"$HH_{ggF}\rightarrow bbZZ$",
     "hh_vbf_hbb_hzz_kv1_k2v1_kl1": r"$HH_{VBF}\rightarrow bbZZ$",
+    "h_other": "h (remaining)",
 }
 
 ml_labels = {

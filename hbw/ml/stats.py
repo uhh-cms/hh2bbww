@@ -14,7 +14,7 @@ from columnflow.util import maybe_import
 from columnflow.ml import MLModel
 from columnflow.columnar_util import set_ak_column
 from columnflow.selection.stats import increment_stats
-from hbw.categorization.categories import catid_sr, catid_mll_low_narrow, catid_hhh_sr, catid_geq3b, catid_geq4b, catid_eq2b, catid_eq3b # noqa
+from hbw.categorization.categories import catid_sr, catid_mll_low_narrow, catid_hhh_sr, catid_geq3b, catid_geq4b, catid_eq2b, catid_eq3b  # noqa
 from hbw.categorization.categories import catid_ml_base
 from hbw.config.categories import add_categories_ml
 from hbw.util import IF_SL, IF_DL, IF_MC
@@ -180,10 +180,9 @@ def prepml_reqs(self: Producer, task: law.Task, reqs: dict):
 
 
 @prepml.setup
-def prepml_setup(
-    self: Producer, task: law.Task, reqs: dict, inputs: dict, reader_targets: law.util.InsertableDict,
-) -> None:
-    reader_targets["mlcolumns"] = inputs[self.require_mlmodel]["mlcolumns"]
+def prepml_setup(self, task, reqs, inputs, reader_targets) -> None:
+    if self.require_mlmodel:
+        reader_targets["mlcolumns"] = inputs[self.require_mlmodel]["mlcolumns"]
 
 
 @prepml.init
@@ -232,6 +231,8 @@ prepml_eq2b = prepml.derive("prepml_eq2b", cls_dict={"extra_categorizer": "catid
 prepml_eq3b = prepml.derive("prepml_eq3b", cls_dict={"extra_categorizer": "catid_eq3b"})
 prepml_geq4b = prepml.derive("prepml_geq4b", cls_dict={"extra_categorizer": "catid_geq4b"})
 prepml_geq3b = prepml.derive("prepml_geq3b", cls_dict={"extra_categorizer": "catid_geq3b"})
+prepml_geq4b_nogatja = prepml_geq4b.derive("prepml_geq4b_nogatja_")
+prepml_geq3b_Binary_nogatja = prepml_geq3b.derive("prepml_geq3b_Binary_nogatja")
 prepml_geq3b_boosted = prepml.derive("prepml_geq3b_boosted", cls_dict={"extra_categorizer": "catid_geq3b_boosted"})
 prepml_boosted = prepml.derive("prepml_boosted", cls_dict={"extra_categorizer": "catid_boosted"})
 prepml_met40 = prepml.derive("prepml_met40", cls_dict={"extra_categorizer": "mask_fn_met_geq40"})

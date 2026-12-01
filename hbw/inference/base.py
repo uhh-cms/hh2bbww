@@ -56,7 +56,7 @@ class HBWInferenceModelBase(InferenceModel):
     # 9: add shape->rate trafos for bkg categories
     # 13: trafors flip_larger --> flip_smaller
     # 14: increase min eff. MC entries from 3 to 12 (rerunning cards just for clearer versioning)
-    version: int = 15
+    version: int = 0
 
     bjet_cats: set = {"1b", "2b", "boosted"}
     campaign_tags: set = {"2022postEE", "2022preEE", "2023postBPix", "2023preBPix"}
@@ -105,6 +105,10 @@ class HBWInferenceModelBase(InferenceModel):
             pattern = r"hh_vbf_([a-zA-Z\d]+)_([a-zA-Z\d]+)_kv([mp\d]+)_k2v([mp\d]+)_kl([mp\d]+)"
             replacement = r"qqHH_CV_\3_C2V_\4_kl_\5_\1\2"
             return re.sub(pattern, replacement, proc)
+        # elif proc == "hhh_4b2w2l2nu_c30_d40":
+        #     return "ggHHH_kl_1_kt_1_k4_1_13p6TeV_hbbhbbhww"
+        # elif proc.startswith("tthh"):
+        #     return "ttHH_kl_1_kt_1_c2_0_13p6TeV_hbbhbb"
         elif proc.startswith("hhh_4b2w"):
             pattern = r"^hhh_4b2w_2l2nu(.*)$"
             replacement = r"hhh_4b2w2l2nu\1"
@@ -283,7 +287,6 @@ class HBWInferenceModelBase(InferenceModel):
         # ml_model_inst = MLModel.get_cls(self.ml_model_name)(self.config_inst)
         for config_category in self.config_categories:
             # TODO: loop over configs here
-
             cat_insts = [config_inst.get_category(config_category) for config_inst in self.config_insts]
 
             if self.multi_variables:
@@ -654,10 +657,11 @@ class HBWInferenceModelBase(InferenceModel):
         """
         Function that adds all rate parameters to the inference model
         """
-        single_bin_cats = [cat_name for cat_name in self.cat_names if any(
-            bkg_str in cat_name for bkg_str in ["ml_tt", "ml_dy", "ml_h", "ml_st"]
-        )]
-        shape_cats = [cat_name for cat_name in self.cat_names if cat_name not in single_bin_cats]
+        # single_bin_cats = [cat_name for cat_name in self.cat_names if any(
+        #     bkg_str in cat_name for bkg_str in ["ml_tt", "ml_dy", "ml_h", "ml_st"]
+        # )]
+        # shape_cats = [cat_name for cat_name in self.cat_names if cat_name not in single_bin_cats]
+        shape_cats = [cat_name for cat_name in self.cat_names]
 
         for shape_uncertainty, shape_processes in self.processes_per_shape.items():
             combine_uncertainty_name = const.rename_systematics.get(
@@ -681,7 +685,7 @@ class HBWInferenceModelBase(InferenceModel):
             #         param_kwargs["category"] = f"*_{bjet_cat}_*"
             #         param_kwargs["category_match_mode"] = "all"
             #         shift_source = shift_source.replace(f"_{bjet_cat}", "")
-            for year in (2022, 2023, 2024):
+            for year in (2022, 2023, 2024, 2025, 2026):
                 if shape_uncertainty.endswith(str(year)):
                     shift_source = shift_source.replace(f"_{year}", "")
                     config_insts = [
@@ -703,23 +707,25 @@ class HBWInferenceModelBase(InferenceModel):
                 for config_inst in config_insts
                 if config_inst.has_shift(f"{shift_source}_up")
             }
-
+            # __import__("IPython").embed()
             if shape_cats:
                 self.add_parameter(
                     combine_uncertainty_name,
+                    # type=ParameterType.rate_gauss,
                     category=shape_cats,
                     type=ParameterType.shape,
                     **param_kwargs,
                 )
-            if single_bin_cats:
-                transformations = (ParameterTransformation.effect_from_shape, ParameterTransformation.flip_smaller_if_one_sided)  # noqa: E501
-                self.add_parameter(
-                    combine_uncertainty_name,
-                    category=single_bin_cats,
-                    type=ParameterType.rate_gauss,
-                    transformations=transformations,
-                    **param_kwargs,
-                )
+            # if single_bin_cats:
+            #     transformations = (ParameterTransformation.effect_from_shape, ParameterTransformation.flip_smaller_if_one_sided)  # noqa: E501
+            #     self.add_parameter(
+            #         combine_uncertainty_name,
+            #         # type=ParameterType.rate_gauss,
+            #         category=single_bin_cats,
+            #         type=ParameterType.rate_gauss,
+            #         transformations=transformations,
+            #         **param_kwargs,
+            #     )
 
             # is_theory = "pdf" in shape_uncertainty or "murf" in shape_uncertainty
             # if is_theory:
@@ -735,6 +741,11 @@ class HBWInferenceModelBase(InferenceModel):
         # (or not even consider them from the beginning)
         rate_two_sided = (ParameterTransformation.effect_from_shape, ParameterTransformation.flip_smaller_if_one_sided)
         transformations_dict = {
+            "DY": {
+                "CMS_murf_envelope_dy": rate_two_sided,
+                "ps_fsr_V": rate_two_sided,
+                "CMS_pileup": rate_two_sided,
+            },
             "dy_hf": {None: rate_two_sided},
             "dy_lf": {None: rate_two_sided},
             "ttw": {None: rate_two_sided},
@@ -742,6 +753,8 @@ class HBWInferenceModelBase(InferenceModel):
             "vv": {None: rate_two_sided},
         }
         for process, parameter_dict in transformations_dict.items():
+            # if process == "dy":
+            #     __import__("IPython").embed()  # noqa E501 --- IGNORE ---
             for parameter, transformations in parameter_dict.items():
                 # get the parameters for the process
                 params_dict = self.get_parameters(
@@ -757,5 +770,5 @@ class HBWInferenceModelBase(InferenceModel):
                         param = self.get_parameter(parameter=param, process=process, category=category)
                         if param.type == ParameterType.shape:
                             param.transformations = ParameterTransformations(law.util.make_tuple(transformations))
-                            if param.transformations.any_from_shape:
-                                param.type = ParameterType.rate_gauss
+                            # if param.transformations.any_from_shape:
+                            #     param.type = ParameterType.rate_gauss

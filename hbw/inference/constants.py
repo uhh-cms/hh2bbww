@@ -196,7 +196,7 @@ processes_per_shape = {
     "btag_jer_bc": ["all"],
     "btag_jes_bc": ["all"],
     "btag_mass_bc": ["all"],
-    "btag_statistic_bc": ["all"],
+    "btag_statistic_bc": ["all", "!st"],
     "btag_tune_bc": ["all"],
     "btag_correlated_light": ["all"],
     "btag_uncorrelated_light": ["all"],
@@ -247,11 +247,11 @@ processes_per_shape = {
     "isr_ttV": ["ttw", "ttz"],
     "isr_H": ["h", "vh", "wh", "zh", "tth", "bbh"],  # NOTE: skip h_ggf and h_vbf because PSWeights missing in H->tautau  # noqa: E501
     # "fsr_h": ["h", "h_ggf", "h_vbf", "vh", "wh", "zh", "tth", "bbh"],
-    "top_pt": ["tt"],
+    "top_pt": ["tt", "tt_custom", "ttbb_custom"],
     "dy_correction": ["dy", "dy_lf", "dy_hf"],
     # "pdf_shape_{proc}": ["{proc}"],
     # "murf_envelope_{proc}": ["{proc}"],
-    "pdf_shape_ttbar": ["tt", "tt_custom"],
+    "pdf_shape_ttbar": ["tt", "tt_custom", "ttb_custom", "tt2b_custom", "tt_bb_custom"],
     "pdf_shape_ttbb": ["ttbb_custom", "ttb_custom", "tt2b_custom", "tt_bb_custom"],
     "pdf_shape_st": ["st_schannel", "st_twchannel"],  # TODO: there was some bug with "st_tchannel"
     "pdf_shape_dy": ["dy", "dy_lf", "dy_hf"],
@@ -318,12 +318,14 @@ campaign_format = {
 }
 
 # naming scheme for different systematics
-custom_uncertainty_format = lambda s: f"CMS_HIG25018_{s}"
+custom_uncertainty_format = lambda s: f"CMS_{s}"
 rename_systematics = {
     "minbias_xs": "CMS_pileup",
+    "btag_correlated_bc": "CMS_btag_corr_bc",
+    "btag_correlated_light": "CMS_btag_corr_lf",
     # "ele_ss": "CMS_res_e_13p6TeV",
     "isr": "ps_isr",
-    "top_pt": "top_pt_reweighting",
+    # "top_pt": "top_pt_reweighting",
 }
 for campaign, campaign_fmt in campaign_format.items():
     year = campaign_fmt[:4]
@@ -333,6 +335,8 @@ for campaign, campaign_fmt in campaign_format.items():
         f"mu_id_sf_{campaign}": f"CMS_eff_m_id_{campaign_fmt}",
         f"mu_iso_sf_{campaign}": f"CMS_eff_m_iso_{campaign_fmt}",
         # f"trigger_sf_{campaign}": f"CMS_eff_trigger_{campaign_fmt}",
+        "btag_uncorrleated_light": f"CMS_btag_uncorr_lf_{campaign_fmt}",
+        "btag_statistic_bc": f"CMS_btag_stat_bc_{campaign_fmt}",
         f"btag_hf_{campaign}": f"CMS_btag_fullShape_hf_{campaign_fmt}",
         f"btag_lf_{campaign}": f"CMS_btag_fullShape_lf_{campaign_fmt}",
         f"btag_hfstats1_{campaign}": f"CMS_btag_fullShape_hfstats1_{campaign_fmt}",
@@ -344,7 +348,7 @@ for campaign, campaign_fmt in campaign_format.items():
         f"jec_Total_{campaign}": f"CMS_scale_j_{campaign_fmt}",
         f"jer_{campaign}": f"CMS_res_j_{campaign_fmt}",
         # analysis-specific
-        f"trigger_sf_{campaign}": f"CMS_HIG25018_trigger_sf_{campaign_fmt}",
+        f"trigger_sf_{campaign}": f"CMS_trigger_sf_{campaign_fmt}",
     })
 
 for process in ["ttbar", "st", "dy", "V", "VV", "ttV", "VVV", "H"]:
