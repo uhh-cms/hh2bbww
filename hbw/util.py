@@ -676,7 +676,7 @@ def IF_NOT_2024(self: ArrayFunction.DeferredColumn, func: ArrayFunction) -> Any 
     """
     Helper to check if the campaign is 2024 or not
     """
-    return self.get() if func.config_inst.campaign.x.year != 2024 else None
+    return self.get() if func.config_inst.campaign.x.year < 2024 else None
 
 
 @deferred_column

@@ -4,6 +4,7 @@
 Set of producers to reconstruct categories at different states of the analysis
 """
 
+from hbw.ml.base import MLClassifierBase
 import law
 
 from columnflow.production import Producer, producer
@@ -61,8 +62,10 @@ def cats_ml(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
     Reproduces category ids after ML Training. Calling this producer also
     automatically adds `MLEvaluation` to the requirements.
     """
-    max_score = ak.fill_none(ak.max([events.mlscore[f] for f in events.mlscore.fields], axis=0), 0)
-    events = set_ak_column(events, "mlscore.max_score", max_score, value_type=np.float32)
+    max_score = ak.fill_none(
+        ak.max([events.mlscore[f] for f in events.mlscore.fields], axis=0), 0)
+    events = set_ak_column(events, "mlscore.max_score",
+                           max_score, value_type=np.float32)
     # category ids
     events = self[category_ids](events, **kwargs)
 
@@ -96,7 +99,8 @@ def cats_ml_setup(
 @cats_ml.init
 def cats_ml_init(self: Producer) -> None:
     if not self.ml_model_name:
-        raise ValueError(f"invalid ml_model_name {self.ml_model_name} for Producer {self.cls_name}")
+        raise ValueError(
+            f"invalid ml_model_name {self.ml_model_name} for Producer {self.cls_name}")
 
     # NOTE: if necessary, we could initialize the MLModel ourselves, e.g. via:
     # MLModelMixinBase.get_ml_model_inst(self.ml_model_name, self.analysis_inst, requested_configs=[self.config_inst])
@@ -129,9 +133,9 @@ def cats_ml_init(self: Producer) -> None:
 
 
 # get all the derived MLModels and instantiate a corresponding producer for each one
-from hbw.ml.base import MLClassifierBase
 ml_model_names = get_subclasses_deep(MLClassifierBase)
 logger.info(f"deriving {len(ml_model_names)} ML categorizer...")
 
 for ml_model_name in ml_model_names:
-    cats_ml.derive(f"cats_ml_{ml_model_name}", cls_dict={"ml_model_name": ml_model_name})
+    cats_ml.derive(f"cats_ml_{ml_model_name}", cls_dict={
+                   "ml_model_name": ml_model_name})

@@ -5,6 +5,10 @@ Configuration of the HH -> bbWW analysis.
 """
 
 from __future__ import annotations
+from hbw.tasks.campaigns import BuildCampaignSummary
+from hbw.config.defaults_and_groups import (
+    ml_inputs_producer,
+)
 
 import os
 
@@ -16,13 +20,6 @@ from hbw.util import timeit_multiple
 thisdir = os.path.dirname(os.path.abspath(__file__))
 
 logger = law.logger.get_logger(__name__)
-
-
-from hbw.config.defaults_and_groups import (
-    ml_inputs_producer,
-)
-
-from hbw.tasks.campaigns import BuildCampaignSummary
 
 
 @timeit_multiple
@@ -53,6 +50,7 @@ def create_hbw_analysis(
         "$CF_BASE/sandboxes/venv_columnar.sh",
         # "$CF_BASE/sandboxes/venv_ml_tf.sh",
         "$HBW_BASE/sandboxes/venv_ml_plotting.sh",
+        "$HBW_BASE/sandboxes/venv_ml_gatja_gpu.sh",
         "$HBW_BASE/sandboxes/venv_onnx.sh",
     ]
 
@@ -113,7 +111,8 @@ def create_hbw_analysis(
                     )
                     # cpn_task.run()
 
-                hbw_campaign_inst = cpn_task.output()["hbw_campaign_inst"].load(formatter="pickle")
+                hbw_campaign_inst = cpn_task.output(
+                )["hbw_campaign_inst"].load(formatter="pickle")
                 # TODO: here would be the best place to modify the campaign processes
                 return add_config(
                     analysis_inst,
@@ -209,13 +208,16 @@ def create_hbw_analysis(
     # modify store_parts
     #
 
-    software_tasks = ("cf.BundleBashSandbox", "cf.BundleCMSSWSandbox", "cf.BundleSoftware")
+    software_tasks = ("cf.BundleBashSandbox",
+                      "cf.BundleCMSSWSandbox", "cf.BundleSoftware")
     shareable_analysis_tasks = (
         "cf.CalibrateEvents", "cf.GetDatasetLFNs", "cf.SelectEvents", "cf.ReduceEvents",
         "cf.MergeSelectionStats", "cf.MergeReducedEvents", "cf.MergeReductionStats", "cf.ProvideReducedEvents",
     )
-    limited_config_shared_tasks = ("cf.CalibrateEvents", "cf.GetDatasetLFNs", "cf.SelectEvents", "cf.ReduceEvents")
-    histogram_tasks = ("cf.CreateHistograms", "cf.MergeHistograms", "cf.MergeShiftedHistograms")
+    limited_config_shared_tasks = (
+        "cf.CalibrateEvents", "cf.GetDatasetLFNs", "cf.SelectEvents", "cf.ReduceEvents")
+    histogram_tasks = ("cf.CreateHistograms",
+                       "cf.MergeHistograms", "cf.MergeShiftedHistograms")
     known_parts = (
         # from cf
         "analysis", "task_family", "config", "configs", "dataset", "shift", "version",
@@ -240,7 +242,8 @@ def create_hbw_analysis(
 
     def merged_analysis_parts(task, store_parts):
         if task.task_family not in shareable_analysis_tasks:
-            logger.warning(f"task {task.task_family} is not shareable over multiple analyses")
+            logger.warning(
+                f"task {task.task_family} is not shareable over multiple analyses")
             return store_parts
 
         if "analysis" in store_parts:
@@ -251,7 +254,8 @@ def create_hbw_analysis(
 
     def limited_config_shared_parts(task, store_parts):
         if task.task_family not in limited_config_shared_tasks:
-            logger.warning(f"task {task.task_family} should not be shared between limited and non-limited config")
+            logger.warning(
+                f"task {task.task_family} should not be shared between limited and non-limited config")
             return store_parts
 
         if "config" in store_parts:
@@ -272,7 +276,8 @@ def create_hbw_analysis(
         # check for unknown parts
         unknown_parts = set(store_parts.keys()) - set(known_parts)
         if unknown_parts:
-            logger.warning(f"task {task.task_family} has unknown parts: {unknown_parts}")
+            logger.warning(
+                f"task {task.task_family} has unknown parts: {unknown_parts}")
 
         # add placeholder part
         store_parts.insert_before("analysis", "PLACEHOLDER", "DUMMY")
@@ -298,7 +303,8 @@ def create_hbw_analysis(
         # move parts to the desired position
         for part in parts_order_start:
             if part in store_parts:
-                store_parts.insert_before("PLACEHOLDER", part, store_parts.pop(part))
+                store_parts.insert_before(
+                    "PLACEHOLDER", part, store_parts.pop(part))
         store_parts.pop("PLACEHOLDER")
         for part in parts_order_end:
             if part in store_parts:
@@ -368,6 +374,16 @@ def create_hbw_analysis(
         store_parts["shift"] = update_shift_name(task, store_parts["shift"])
         return store_parts
 
+    def gatja_production(task, store_parts):
+        """
+        Add the shift version to the store_parts.
+        This is used to distinguish between different versions of the same shift.
+
+        NOTE: we might want to do the same for shift_source in the future.
+        """
+        store_parts["task_family"] = "cf.ProduceColumns"
+        return store_parts
+
     def dataset_version(task, store_parts):
         """
         Add the dataset version to the store_parts.
@@ -386,6 +402,8 @@ def create_hbw_analysis(
 
     def hbw_parts(task, store_parts):
         name = task.task_family
+        if "hbw.ProduceColumnsTF" in name:
+            store_parts = gatja_production(task, store_parts)
         if name in software_tasks:
             return software_tasks_parts(task, store_parts)
         if name in shareable_analysis_tasks:
@@ -398,19 +416,25 @@ def create_hbw_analysis(
             store_parts = dataset_version(task, store_parts)
         if "shift" in store_parts:
             store_parts = shift_version(task, store_parts)
+        if "ProduceColumnsTF" in name:
+            store_parts
         return store_parts
 
     def pre_reducer_parts(task, store_parts):
         store_parts.pop("reducer")
-        store_parts["weight_producer"] = store_parts["weight_producer"].replace("weight", "hist")
+        store_parts["weight_producer"] = store_parts["weight_producer"].replace(
+            "weight", "hist")
         return store_parts
 
     analysis_inst.x.store_parts_modifiers = {
         "hbw_parts": hbw_parts,
         "pre_reducer": pre_reducer_parts,
     }
-    from hbw.analysis.hist_hooks import add_hist_hooks, add_matching_hist_hooks
+
+    from hbw.analysis.hist_hooks import add_hist_hooks
+    from hbw.ml.GATJA.hist_hooks_gatja import add_matching_hist_hooks
     add_hist_hooks(analysis_inst)
-    add_matching_hist_hooks(analysis_inst)  # Required for matched/unmatched histograms in GATJA score plots
+    # Required for matched/unmatched histograms in GATJA score plots
+    add_matching_hist_hooks(analysis_inst)
 
     return analysis_inst

@@ -111,6 +111,10 @@ def prepml(
             events = events[mask]
 
         if self.extra_categorizer:
+            mask = (
+                np.zeros(len(events), dtype=bool) if self.extra_categorizer_combination == "or"
+                else np.ones(len(events), dtype=bool)
+            )
             for cat_cls in self.categorizers_cls:
                 # apply additional categorizer if specified
                 events, mask = self[cat_cls](events, **kwargs)
@@ -184,8 +188,7 @@ def prepml_reqs(self: Producer, task: law.Task, reqs: dict):
     from columnflow.tasks.production import ProduceColumns
     from columnflow.tasks.ml import MLEvaluation
     if self.require_producer:
-        reqs[self.require_producer] = ProduceColumns.req_other_producer(
-            task, producer=self.require_producer)
+        reqs[self.require_producer] = ProduceColumns.req_other_producer(task, producer=self.require_producer)  # noqa: E501
     if self.require_mlmodel:
         reqs[self.require_mlmodel] = MLEvaluation.req(
             task,
@@ -230,8 +233,8 @@ def prepml_init(self):
     self.uses.add(default_hp)
     if self.require_mlmodel:
         if isinstance(self.require_mlmodel, str):
-            ml_model_inst = MLModel.get_cls(
-                self.require_mlmodel)(self.config_inst)
+
+            ml_model_inst = MLModel.get_cls(self.require_mlmodel)(self.config_inst)  # noqa: E501
 
         for node, _ in ml_model_inst.train_nodes.items():
             catid_ml_base.derive(
@@ -494,3 +497,40 @@ prepml_ttcr_em = prepml.derive("prepml_ttcr_em", cls_dict={
 #             cat_cls = Categorizer.get_cls(cls_name)
 #             self.categorizers_cls.append(cat_cls)
 #             self.uses.add(cat_cls)
+
+prepml_eq2b = prepml.derive("prepml_eq2b", cls_dict={
+                            "extra_categorizer": "catid_eq2b"})
+prepml_eq3b = prepml.derive("prepml_eq3b", cls_dict={
+                            "extra_categorizer": "catid_eq3b"})
+prepml_geq4b = prepml.derive("prepml_geq4b", cls_dict={
+                             "extra_categorizer": "catid_geq4b"})
+prepml_geq3b = prepml.derive("prepml_geq3b", cls_dict={
+                             "extra_categorizer": "catid_geq3b"})
+prepml_geq4b_nogatja = prepml_geq4b.derive("prepml_geq4b_nogatja_")
+prepml_geq3b_Binary_nogatja = prepml_geq3b.derive(
+    "prepml_geq3b_Binary_nogatja")
+prepml_geq3b_boosted = prepml.derive("prepml_geq3b_boosted", cls_dict={
+                                     "extra_categorizer": "catid_geq3b_boosted"})
+prepml_boosted = prepml.derive("prepml_boosted", cls_dict={
+                               "extra_categorizer": "catid_boosted"})
+prepml_met40 = prepml.derive("prepml_met40", cls_dict={
+                             "extra_categorizer": "mask_fn_met_geq40"})
+prepml_fatjet = prepml.derive("prepml_fatjet", cls_dict={
+                              "extra_categorizer": "catid_fatjet"})
+prepml_2j = prepml.derive("prepml_2j", cls_dict={
+                          "extra_categorizer": "catid_2njet"})
+# prepml_hhh_sr = prepml.derive("prepml_hhh_sr", cls_dict={"extra_categorizer": "mask_fn_hhh_sr"})
+prepml_sr = prepml.derive("prepml_hhh_sr", cls_dict={
+                          "extra_categorizer": "mask_fn_hhh_sr"})
+prepml_lep2pt15 = prepml.derive("prepml_lep2pt15", cls_dict={
+                                "extra_categorizer": "mask_fn_lep2_pt15"})
+prepml_lep2pt10 = prepml.derive("prepml_lep2pt10", cls_dict={
+                                "extra_categorizer": "mask_fn_lep2_pt10"})
+prepml_hhh_signal_3b = prepml.derive("prepml_hhh_signal_3b", cls_dict={
+    "extra_categorizer": ["catid_ml_hhh_signal", "catid_eq3b"],
+    "require_mlmodel": "Gatja2_Cat_eq3b_test",
+})
+prepml_hhh_signal_4b = prepml.derive("prepml_hhh_signal_4b", cls_dict={
+    "extra_categorizer": ["catid_ml_hhh_signal", "catid_geq4b"],
+    "require_mlmodel": "Gatja2_Cat_geq4b_V3",
+})

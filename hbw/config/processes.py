@@ -4,6 +4,7 @@
 Configuration of the Run 2 HH -> bbWW processes.
 """
 
+from order import Process
 from hbw.config.styling import color_palette
 from scinum import Number
 import law
@@ -262,13 +263,27 @@ def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_
                 raise NotImplementedError(
                     f"Cannot re-assign sub-processes to already existing Process {proc_name}")
             proc_inst = config_inst.get_process(proc_name)
+
+            if sub_processes:
+                # names of sub-processes already attached to this process
+                existing_sub_process_names = set(proc_inst.processes.names())
+                requested_sub_process_names = set(sub_processes)
+
+                if existing_sub_process_names != requested_sub_process_names:
+                    raise NotImplementedError(
+                        f"Cannot re-assign sub-processes to already existing process '{proc_name}': "
+                        f"existing sub-processes {sorted(existing_sub_process_names)} do not match "
+                        f"requested sub-processes {sorted(requested_sub_process_names)}",
+                    )
+                # else: identical request, treat as a no-op re-setup (idempotent)
+
+            logger.debug(f"update process {proc_name}")
             apply_proc_settings(proc_inst, process_settings)
             set_proc_attr(proc_inst, "sub_process_class_factor",
                           sub_process_class_factors.get(proc_name, 1))
         else:
             logger.debug(f"create new process {proc_name}")
-            proc_id = process_settings.pop(
-                "id", int(1e7) + law.util.create_hash(proc_name, length=6, to_int=True))
+            proc_id = process_settings.pop("id", int(1e7) + law.util.create_hash(proc_name, length=6, to_int=True))  # noqa: E501
             sub_process_insts = []
             for proc in sub_processes:
                 if not config_inst.has_process(proc):
@@ -293,8 +308,7 @@ def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_
                 id=proc_id,
             )
             apply_proc_settings(proc_inst, process_settings)
-            set_proc_attr(sub_process_inst, "sub_process_class_factor",
-                          sub_process_class_factors.get(proc, 1))
+            set_proc_attr(sub_process_inst, "sub_process_class_factor", sub_process_class_factors.get(proc, 1))  # noqa: E501
 
 # def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_factors):
 #     # fallbacks
@@ -341,3 +355,8 @@ def prepare_ml_processes(config_inst: od.Config, train_nodes, sub_process_class_
 #             )
 #             apply_proc_settings(proc_inst, process_settings)
 #             set_proc_attr(sub_process_inst, "sub_process_class_factor", sub_process_class_factors.get(proc, 1))
+
+
+matched_top = Process(name="matched_top", id=9911, label="Top matched", color=(255, 0, 0))  # noqa: E501
+matched_higgs = Process(name="matched_higgs", id=9912, label="Higgs matched", color=(255, 140, 0))  # noqa: E501
+unmatched = Process(name="unmatched", id=9913, label="Unmatched", color=(0, 150, 0))  # noqa: E501

@@ -670,6 +670,7 @@ def add_config(
     cfg.x.hbb_btag_wp_score = 0.92
     cfg.x.hbb_globalParT3_wp_score = 0.85
     if cfg.x.hbb_btag_wp_score == 0.0:
+
         raise ValueError(
             f"Unknown hbb b-tag working point 'medium' for campaign {cfg.x.cpn_tag}")
     cfg.x.hbb_globalParT3_wp_score = 0.85

@@ -36,8 +36,6 @@ default_correction_weights = {
     "muon_id_weight": ["mu_id_sf"],
     "muon_iso_weight": ["mu_iso_sf"],
     "electron_weight": ["e_sf"],
-    # "electron_weight": ["e_scale"],
-    # "electron_weight": ["e_res"],
     "electron_reco_weight": ["e_reco_sf"],
     "normalized_murmuf_envelope_weight": ["murf_envelope"],
     "normalized_mur_weight": ["mur"],
@@ -150,7 +148,7 @@ hhh_shape = base.derive("hhh_shape", cls_dict={
         "stitched_normalization_weight": [],
     },
     "nondy_hist_producer": None,
-    "categorizer_cls": mask_fn_ar,
+    "categorizer_cls": _yield,
 })
 
 test_year_split = base.derive("test_year_split", cls_dict={

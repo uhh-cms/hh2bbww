@@ -348,8 +348,6 @@ campaign_format = {
     "c25v15": "2025",
 }
 
-# naming scheme for different systematics
-
 
 def custom_uncertainty_format(s):
     return f"CMS_{s}"

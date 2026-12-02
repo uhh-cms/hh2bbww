@@ -17,6 +17,7 @@ from columnflow.util import maybe_import, DotDict
 # from hbw.ml.mixins import DenseModelMixin, ModelFitMixin
 # from hbw.config.styling import color_palette
 from hbw.ml.derived.dl import DenseClassifierDL
+from hbw.ml.GATJA.evaluation_gatja import Models_Gatja_24_25
 
 
 np = maybe_import("numpy")
@@ -123,67 +124,13 @@ input_features = DotDict({
         "mli_hb_candidate4_pt",
         "mli_hb_candidate4_eta",
     ],
-    "gatja_scores": [
-        f"gatja_output_{i}" for i in range(23)
-    ],
-    "gatja_scores_reduced": [
-        f"gatja_output_{i}" for i in range(12)
-    ],
-    "gatja_scores_reduced_bin": [
-        f"gatja_output_{i}" for i in range(9)
-    ],
-    "gatja_scores_opt_bin": [
-        "gatja_output_0",
-        "gatja_output_1",
-        "gatja_output_2",
-        "gatja_output_3",
-        "gatja_output_4",
-        "gatja_output_6",
-        "gatja_output_7",
-        "gatja_output_9",
-        "gatja_output_10",
-    ],
-    "gatja_scores_opt_3b": [
-        "gatja_output_0",
-        "gatja_output_1",
-        "gatja_output_3",
-        "gatja_output_4",
-        "gatja_output_6",
-        "gatja_output_7",
-        "gatja_output_9",
-        "gatja_output_10",
-        "gatja_output_15",
-    ],
-    "gatja_scores_opt_4b": [
-        "gatja_output_0",
-        "gatja_output_1",
-        "gatja_output_2",
-        "gatja_output_3",
-        "gatja_output_4",
-        "gatja_output_6",
-        "gatja_output_7",
-        "gatja_output_9",
-        "gatja_output_10",
-        "gatja_output_12",
-        "gatja_output_15",
-    ],
+    "gatja_scores": [f"gatja_output_{i}" for i in range(24)],
 })
-input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + \
-    input_features["gatja_scores"]
-input_features["gatja_inputs_opt_3b"] = input_features["expanded_hhh_inputs"] + \
-    input_features["gatja_scores_opt_3b"]
-input_features["gatja_inputs_opt_4b"] = input_features["expanded_hhh_inputs"] + \
-    input_features["gatja_scores_opt_4b"]
-input_features["gatja_inputs_opt_bin"] = input_features["expanded_hhh_inputs"] + \
-    input_features["gatja_scores_opt_4b"]
-input_features["gatja_inputs_reduced"] = input_features["expanded_hhh_inputs"] + \
-    input_features["gatja_scores_reduced"]
-input_features["gatja_inputs_reduced_bin"] = input_features["expanded_hhh_inputs"] + \
-    input_features["gatja_scores_reduced_bin"]
+input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]  # noqa: E501
 
-# input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
+input_features["gatja_inputs"] = input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]  # noqa: E501
 input_features[
-    "gatja_scores_extern_evaluation"
+    "gatja_input_features"
 ] = (
     input_features["expanded_hhh_inputs"] + input_features["gatja_scores"]
 )
@@ -203,7 +150,8 @@ configs = DotDict({
 
 # ----------------------- BASELINE BINARY MODELS FOR HHH SIGNAL ------------------------------
 
-hhh_V1 = DenseClassifierDL.derive("hhh_V1", cls_dict={
+Bin = DenseClassifierDL.derive("Bin", cls_dict={
+    # "input_features": input_features["gatja_inputs"],
     "input_features": input_features["expanded_hhh_inputs"],
     "processes": [
         *processes.hhh,
@@ -245,73 +193,9 @@ hhh_V1 = DenseClassifierDL.derive("hhh_V1", cls_dict={
     },
     "epochs": 100,
     "preparation_producer_name": "prepml_geq3b",
-    "training_configs": configs["2425"],
 })
 
-Bin_V2 = hhh_V1.derive("Bin_V2", cls_dict={
-    "processes": [
-        *processes.hhh,
-        *processes.backgrounds_v2,
-    ],
-    "train_nodes": {
-        "sig_hhh_binary": {
-            "ml_id": 0,
-            "label": r"HHH",
-            "color": "#000000",
-            "class_factor_mode": "equal",
-            "sub_processes": processes.hhh,
-        },
-        "bkg_binary_for_hhh": {
-            "ml_id": 1,
-            "label": "Background",
-            "color": "#e76300",
-            "class_factor_mode": "equal",      # <- was "xsec"
-            "sub_processes": processes.backgrounds_v2,
-        },
-    },
-    "sub_process_class_factors": {
-        "hhh_4b2w_2l2nu_c30_d40": 1,
-        "hhh_4b2w_2l2nu_c3m1_d40": 0.5,
-        "tt_custom": 1,
-        "ttbb_custom": 1,
-        "tth": 1,
-        "tthh": 0.5,
-    },
-    "class_factors": {
-        "sig_hhh_binary": 1,
-        "bkg_binary_for_hhh": 1,
-    },
-    "input_features": input_features["gatja_inputs_reduced_bin"],
-})
-
-Bin_V2_without_gatja = Bin_V2.derive("Bin_V2_without_gatja", cls_dict={
-    "input_features": input_features["expanded_hhh_inputs"],
-})
-Bin_V2_opt_gatja = Bin_V2.derive("Bin_V2_opt_gatja", cls_dict={
-    "input_features": input_features["gatja_inputs_opt_bin"],
-})
-Bin_V3 = Bin_V2.derive("Bin_V3", cls_dict={
-    "input_features": input_features["gatja_inputs"],
-})
-
-Bin_V3_test_tt_rate = Bin_V2.derive("Bin_V3_test_tt_rate", cls_dict={
-    "preparation_producer_name": "prepml_tt_rate_eq3b",
-})
-
-# baseline: everything trained full pahse space --> HH approach
-Bin_weight = hhh_V1.derive("Bin_weight", cls_dict={
-    "sub_process_class_factors": {
-        "hhh_4b2w_2l2nu_c30_d40": 1,
-        "hhh_4b2w_2l2nu_c3m1_d40": 0.5,
-        "ttbb_custom": 1,
-        "st": 1,
-        "dy": 1,
-        "ttv": 1,
-        "h": 1,
-    },
-})
-
-Bin_V2_best = Bin_V2.derive("Bin_V2_best", cls_dict={
+Bin_V2_best = Bin.derive("Bin_V2_best", cls_dict={
     "class_factors": {"sig_hhh_binary": 1, "bkg_binary_for_hhh": 3},
     "sub_process_class_factors": {
         "hhh_4b2w_2l2nu_c3m1_d40": 1.0,
@@ -327,6 +211,28 @@ Bin_V2_best = Bin_V2.derive("Bin_V2_best", cls_dict={
     "reduce_lr_patience": 5,
     "epochs": 100,
 })
+
+
+class BinaryBase_changed_24_25(Bin):
+    gatja_alias = None
+
+    def training_producers(self, analysis_inst, requested_producers):
+        return ["event_weights", "hhh_dl_ml_inputs", "gatja_input_features"]
+
+    def evaluation_producers(self, analysis_inst, requested_producers):
+        return [f"gatja_scores_from_evaluation_{self.gatja_alias}", "hhh_dl_ml_inputs"]
+
+    def training_configs(self, requested_configs):
+        return ["c24v15", "c25v15"]
+
+
+for alias, m in Models_Gatja_24_25.items():
+    BinaryBase_changed_24_25.derive(f"BinaryBase_24_25_{alias}", cls_dict={
+        "gatja_alias": alias,
+        "preparation_producer_name": f"prepml_geq3b_gatja_{alias}",
+        "preparation_producer_in_ml_evaluation": False,
+        "input_features": input_features["gatja_inputs"],
+    })
 
 # ----------------------- BASELINE BINARY MODELS FOR Boosted HHH SIGNAL ------------------------------
 
@@ -384,6 +290,61 @@ Cat_3b = DenseClassifierDL.derive("Cat_3b", cls_dict={
         "tthh",
         "tth",
         "tt_custom",
+        "ttbb_custom",
+        # "tt_bb_custom",
+        # "ttb_custom",
+        # "tt2b_custom",
+    ),
+    "train_nodes": {
+        "hhh_signal": {
+            "ml_id": 0,
+            "label": r"HHH",
+            "color": "#000000",  # black
+            "class_factor_mode": "equal",
+            "sub_processes": processes.hhh,
+        },
+        "tthh": {"ml_id": 1, "label": r"ttHH"},
+        "tth": {"ml_id": 2},
+        "tt_custom": {
+            "ml_id": 3,
+            "label": r"tt",
+        },
+        "ttbb_custom": {
+            "ml_id": 4,
+            "label": r"ttbb",
+        },
+    },
+    "input_features": input_features["gatja_inputs"],
+})
+
+
+class Cat_3b_changed_24_25(Cat_3b):
+    gatja_alias = None
+
+    def training_producers(self, analysis_inst, requested_producers):
+        return ["event_weights", "hhh_dl_ml_inputs", "gatja_input_features"]
+
+    def evaluation_producers(self, analysis_inst, requested_producers):
+        return [f"gatja_scores_from_evaluation_{self.gatja_alias}", "hhh_dl_ml_inputs"]
+
+    def training_configs(self, requested_configs):
+        return ["c24v15", "c25v15"]
+
+
+for alias, m in Models_Gatja_24_25.items():
+    Cat_3b_changed_24_25.derive(f"Cat_3b_24_25_{alias}", cls_dict={
+        "gatja_alias": alias,
+        "preparation_producer_name": f"prepml_eq3b_gatja_{alias}",
+        "preparation_producer_in_ml_evaluation": False,
+        "input_features": input_features["gatja_inputs"],
+    })
+
+Cat_4b = DenseClassifierDL.derive("Cat_4b", cls_dict={
+    "preparation_producer_name": "prepml_geq4b",
+    "processes": (
+        *processes.hhh,
+        "tthh",
+        "tth",
         "ttbb_custom",
     ),
     "train_nodes": {
@@ -591,7 +552,7 @@ baseline_hhh_incl = Cat_3b.derive("baseline_hhh_incl", cls_dict={
     "preparation_producer_name": "prepml_geq3b",
 })
 
-baseline_hh_bin = hhh_V1.derive("baseline_hh_bin", cls_dict={
+baseline_hh_bin = Bin.derive("baseline_hh_bin", cls_dict={
     "input_features": input_features["expanded_hhh_inputs"],
 })
 
@@ -643,7 +604,7 @@ cat_by_gatja_4b = Cat_4b.derive("cat_by_gatja_4b", cls_dict={
         },
     },
 })
-cat_by_gatja_bin = hhh_V1.derive("cat_by_gatja_bin", cls_dict={
+cat_by_gatja_bin = Bin.derive("cat_by_gatja_bin", cls_dict={
     "preparation_producer_name": "prepml_gatja_h1_conservative",
     "processes": [
         *processes.hhh,
@@ -664,8 +625,12 @@ cat_by_gatja_bin = hhh_V1.derive("cat_by_gatja_bin", cls_dict={
             "class_factor_mode": "xsec",
             "sub_processes": ["ml_bkg_hhh"],
         },
+
     },
+    "input_features": input_features["gatja_inputs"],
+    # "input_features": input_features["expanded_hhh_inputs"],
 })
+
 
 # use Gatja as additional cut:
 gatja_cut_3b = Cat_3b.derive("gatja_cut_3b", cls_dict={
@@ -674,7 +639,7 @@ gatja_cut_3b = Cat_3b.derive("gatja_cut_3b", cls_dict={
 gatja_cut_4b = Cat_4b.derive("gatja_cut_4b", cls_dict={
     "preparation_producer_name": "prepml_gatja_h1",
 })
-gatja_cut_bin = hhh_V1.derive("gatja_cut_bin", cls_dict={
+gatja_cut_bin = Bin.derive("gatja_cut_bin", cls_dict={
     "preparation_producer_name": "prepml_gatja_h1",
 })
 
@@ -697,4 +662,26 @@ Cat_3b_hpo = Cat_3b.derive("Cat_3b_hpo", cls_dict=_hpo)
 Cat_4b_hpo = Cat_4b.derive("Cat_4b_hpo", cls_dict=_hpo)
 Cat_incl_hpo = Cat_incl.derive("Cat_incl_hpo", cls_dict=_hpo)
 
-Bin_V2_hpo = Bin_V2.derive("Bin_V2_hpo", cls_dict=_hpo)
+Bin_V2_hpo = Bin.derive("Bin_V2_hpo", cls_dict=_hpo)
+
+
+class Cat_4b_changed_24_25(Cat_4b):
+    gatja_alias = None
+
+    def training_producers(self, analysis_inst, requested_producers):
+        return ["event_weights", "hhh_dl_ml_inputs", "gatja_input_features"]
+
+    def evaluation_producers(self, analysis_inst, requested_producers):
+        return [f"gatja_scores_from_evaluation_{self.gatja_alias}", "hhh_dl_ml_inputs"]
+
+    def training_configs(self, requested_configs):
+        return ["c24v15", "c25v15"]
+
+
+for alias, m in Models_Gatja_24_25.items():
+    Cat_4b_changed_24_25.derive(f"Cat_4b_24_25_{alias}", cls_dict={
+        "gatja_alias": alias,
+        "preparation_producer_name": f"prepml_geq4b_gatja_{alias}",
+        "preparation_producer_in_ml_evaluation": False,
+        "input_features": input_features["gatja_inputs"],
+    })

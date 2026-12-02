@@ -496,8 +496,7 @@ class ModifyDatacardsFlatRebin(
             background_processes = self.get_background_processes()
 
             rebin_inf_proc_names = [proc.name for proc in rebin_processes]
-            background_proc_names = [
-                proc.name for proc in background_processes]
+            background_proc_names = [proc.name for proc in background_processes]  # noqa: E501
             # background_processes = self.get_background_processes()
             # __import__("IPython").embed()
             if diff := set(rebin_inf_proc_names).difference(nominal_hists.keys()):
@@ -515,10 +514,8 @@ class ModifyDatacardsFlatRebin(
                         raise Exception(f"Histograms {diff} requested for rebinning but no corresponding "
                                         "nominal histograms found")
 
-            rebin_hists = [nominal_hists[proc_name]
-                           for proc_name in rebin_inf_proc_names]
-            # sum all histograms to get the total histogram
-            rebin_hist = sum(rebin_hists[1:], rebin_hists[0])
+            rebin_hists = [nominal_hists[proc_name] for proc_name in rebin_inf_proc_names]  # noqa: E501
+            rebin_hist = sum(rebin_hists[1:], rebin_hists[0])  # sum all histograms to get the total histogram  # noqa: E501
 
             # background_processes = self.get_background_processes()
             # bkg_names = [proc.name for proc in background_processes]
@@ -529,8 +526,8 @@ class ModifyDatacardsFlatRebin(
             #         # logger.warning(f"Background process {b.name} not found in nominal histograms, removing from list")  # noqa E501
             #         background_processes.remove(b)
             try:
-                background_hists = [nominal_hists[proc_name]
-                                    for proc_name in background_proc_names]
+
+                background_hists = [nominal_hists[proc_name] for proc_name in background_proc_names]  # noqa: E501
             except KeyError as e:
                 __import__("IPython").embed()
                 logger.error(
@@ -564,6 +561,10 @@ class ModifyDatacardsFlatRebin(
                     # for the GGF categories, we use a blinding threshold
                     # blinding_threshold = 0.001
                     blinding_threshold = 3.95
+                elif "4b__ml_hhh_signal" in cat_name:
+                    # for the GGF categories, we use a blinding threshold
+                    # blinding_threshold = 0.001
+                    blinding_threshold = 3.0
                 elif "boosted__ml_hhh_signal" in cat_name:
                     # for the GGF categories, we use a blinding threshold
                     # blinding_threshold = 0.001

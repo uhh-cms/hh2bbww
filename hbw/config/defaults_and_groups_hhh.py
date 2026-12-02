@@ -46,7 +46,6 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
             "sr__{resolved,resolved_glo}__4b__ml_{tt,st,dy,h,hh_bkg,tthh_4b,tthh,,ttbb_custom,tt_ml,hh_custom,tth}",
         ]),
         "tt_bkg": bracket_expansion(["sr__3b__ml_tt_custom"]),
-
     }
 
     from hbw.inference.inf_dl_trih import systematics as systs

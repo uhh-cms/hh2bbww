@@ -89,10 +89,6 @@ def base(self: HistProducer, events: ak.Array, task: law.Task, **kwargs) -> ak.A
     weight = ak.Array(np.ones(len(events), dtype=np.float64))
     for column in self.local_weight_columns.keys():
         weight = weight * Route(column).apply(events)
-    # __import__("IPython").embed()
-    # weight = ak.where((events.process_id >= 1711) & (events.process_id <=1713), weight * 0.95, weight)
-    # weight = ak.where((events.process_id >= 1918) & (events.process_id <=1923), weight * 1.43, weight)
-    # weight = ak.where((events.process_id >= 1924) & (events.process_id <=1926), weight * 0.8, weight)
     if self.tt_weight and self.tt_weight > 0 and self.dataset_inst.has_tag("is_ttbar"):
         weight = weight * self.tt_weight
     if self.dy_weight and self.dy_weight > 0 and self.dataset_inst.has_tag("is_dy"):

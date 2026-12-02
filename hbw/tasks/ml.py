@@ -40,7 +40,6 @@ from columnflow.columnar_util import EMPTY_FLOAT
 from columnflow.tasks.ml import PrepareMLEvents, MergeMLEvents, MergeMLStats, MLTraining
 from columnflow.types import Any
 from hbw.tasks.base import HBWTask
-from columnflow.types import Any
 
 logger = law.logger.get_logger(__name__)
 
@@ -56,8 +55,8 @@ class ProduceColumnsTF(
 _ProduceColumnsTFWrapperBase = wrapper_factory(
     base_cls=AnalysisTask,
     require_cls=ProduceColumnsTF,
-    enable=["configs", "skip_configs", "datasets",
-            "skip_datasets", "shifts", "skip_shifts"],
+
+    enable=["configs", "skip_configs", "datasets", "skip_datasets", "shifts", "skip_shifts"],  # noqa: E501
 )
 _ProduceColumnsTFWrapperBase.exclude_index = True
 delattr(_ProduceColumnsTFWrapperBase, "producer")
@@ -78,8 +77,8 @@ class ProduceColumnsTFWrapper(_ProduceColumnsTFWrapperBase):
         params = super().modify_param_values(params)
 
         if params.get("analysis_inst"):
-            config_insts = [params["analysis_inst"].get_config(
-                name) for name in params["configs"]]
+
+            config_insts = [params["analysis_inst"].get_config(name) for name in params["configs"]]  # noqa: E501
             params["producers"] = cls.resolve_config_default_and_groups(
                 param=params.get("producers"),
                 task_params=params,
@@ -423,8 +422,7 @@ class MLPreTraining(
         for config_inst in self.ml_model_inst.config_insts:
             used_datasets = inputs["stats"][config_inst.name].keys()
             for dataset in used_datasets:
-                stats = inputs["stats"][config_inst.name][dataset]["collection"][0]["stats"].load(
-                    formatter="json")
+                stats = inputs["stats"][config_inst.name][dataset]["collection"][0]["stats"].load(formatter="json")  # noqa: E501
                 # if "ttbb_" in dataset:
                 #     # __import__("IPython").embed()
                 #     processes = config_inst.get_dataset(dataset).processes
@@ -446,6 +444,7 @@ class MLPreTraining(
                 #         else:
                 #             continue
                 # else:
+
                 # gather stats per ml process
                 # stats = inputs["stats"][config_inst.name][dataset]["collection"][0]["stats"].load(formatter="json")
                 process = config_inst.get_dataset(dataset).x.ml_process

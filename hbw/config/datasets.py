@@ -184,7 +184,8 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 # NLO samples NOTE: In 2024 we only have them split into pt, therefore I am using those
                 "dy_ee_m50toinf_amcatnlo",
                 "dy_mumu_m50toinf_amcatnlo",
-                "dy_tautau_m50toinf_amcatnlo",
+                # "dy_tautau_m50toinf_amcatnlo",
+                # NotImplementedError: Process Producer dy_nlo_process_producer for dataset dy_t.. not implemented
                 "dy_ee_m10to50_amcatnlo",
                 "dy_mumu_m10to50_amcatnlo",
                 "dy_ee_m50toinf_0j_amcatnlo",
@@ -192,7 +193,7 @@ def hbw_dataset_names(config: od.Config, as_list: bool = False) -> DotDict[str: 
                 "dy_tautau_m50toinf_0j_amcatnlo",  # NOTE comment out for triggerSF on split MC
                 "dy_ee_m50toinf_1j_amcatnlo",
                 "dy_tautau_m50toinf_0j_amcatnlo",
-                "dy_ee_m50toinf_1j_amcatnlo",
+                # "dy_ee_m50toinf_1j_amcatnlo",
                 "dy_mumu_m50toinf_1j_amcatnlo",
                 "dy_tautau_m50toinf_1j_amcatnlo",
                 "dy_ee_m50toinf_2j_amcatnlo",

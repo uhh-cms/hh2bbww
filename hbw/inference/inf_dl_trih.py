@@ -552,6 +552,30 @@ gatja2_part_unblind_4b = gatja_3b_shape.derive("gatja2_part_unblind_4b", cls_dic
     "skip_data": False,
 })
 
+Withoutgatja_3b = hhh.derive("Withoutgatja_3b", cls_dict={
+    "systematics": systematics.default,
+    "ml_model_name": ["Cat3bWithoutGatja", "BinaryWithoutGatja_"],
+    "config_categories": config_categories.incl_3b,
+})
+Withoutgatja_4b = Withoutgatja_3b.derive("Withoutgatja_corrected_4b", cls_dict={
+    "ml_model_name": ["Cat4bWithoutGatja_corrected", "BinaryWithoutGatja_"],
+    "config_categories": config_categories.incl_4b,
+
+})
+
+gatja_New_GATJA_Baseline_24_25_3b = hhh.derive("gatja_New_GATJA_Baseline_3b", cls_dict={
+    "systematics": systematics.default,
+    "ml_model_name": ["Cat_3b_24_25_New_GATJA_Baseline_24_25", "BinaryBase_24_25_New_GATJA_Baseline_24_25"],
+    "config_categories": config_categories.incl_3b,
+})
+
+gatja_New_GATJA_Baseline_24_25_4b = gatja_New_GATJA_Baseline_24_25_3b.derive(
+    "gatja_New_GATJA_Baseline_24_25_4b",
+    cls_dict={
+        "ml_model_name": ["Cat_4b_24_25_New_GATJA_Baseline_24_25", "BinaryBase_24_25_New_GATJA_Baseline_24_25"],
+        "config_categories": config_categories.incl_4b,
+    })
+
 part_unblind_3b = gatja_3b_shape.derive("part_unblind_3b", cls_dict={
     "unblind": False,
     "skip_data": False,

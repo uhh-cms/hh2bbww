@@ -128,8 +128,7 @@ def modify_cmsdb_processes():
     tt_custom.add_parent_process(tt)
 
     ttbb_custom = create_parent_process(
-        [ttbb_dl_b, ttbb_sl_b, ttbb_fh_b, ttbb_dl_2b, ttbb_sl_2b,
-            ttbb_fh_2b, ttbb_dl_bb, ttbb_sl_bb, ttbb_fh_bb],
+        [ttbb_dl_b, ttbb_sl_b, ttbb_fh_b, ttbb_dl_2b, ttbb_sl_2b, ttbb_fh_2b, ttbb_dl_bb, ttbb_sl_bb, ttbb_fh_bb],  # noqa: E501
         name="ttbb_custom",
         id=68899,
         label="TT + b",
@@ -209,8 +208,8 @@ def modify_cmsdb_processes():
         [thq, thw, h_ggf, h_vbf, vh, bbh, ttvh],
         name="h_other",
         id=23647952,
-        label="other",
-        color=color_palette["grey"],
+        label="h_other",
+        color="#c8c8c8",
     )
 
     minor = create_parent_process(  # noqa: F841

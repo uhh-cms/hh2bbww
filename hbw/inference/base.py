@@ -298,8 +298,7 @@ class HBWInferenceModelBase(InferenceModel):
         # ml_model_inst = MLModel.get_cls(self.ml_model_name)(self.config_inst)
         for config_category in self.config_categories:
             # TODO: loop over configs here
-            cat_insts = [config_inst.get_category(
-                config_category) for config_inst in self.config_insts]
+            cat_insts = [config_inst.get_category(config_category) for config_inst in self.config_insts]  # noqa: E501
 
             if self.multi_variables:
                 if len(self.config_insts) > 1:
@@ -791,6 +790,8 @@ class HBWInferenceModelBase(InferenceModel):
             "vv": {None: rate_two_sided},
         }
         for process, parameter_dict in transformations_dict.items():
+            # if process == "dy":
+            #     __import__("IPython").embed()  # noqa E501 --- IGNORE ---
             for parameter, transformations in parameter_dict.items():
                 # get the parameters for the process
                 params_dict = self.get_parameters(
@@ -806,7 +807,6 @@ class HBWInferenceModelBase(InferenceModel):
                         param = self.get_parameter(
                             parameter=param, process=process, category=category)
                         if param.type == ParameterType.shape:
-                            param.transformations = ParameterTransformations(
-                                law.util.make_tuple(transformations))
+                            param.transformations = ParameterTransformations(law.util.make_tuple(transformations))  # noqa: E501
                             # if param.transformations.any_from_shape:
-                            # param.type = ParameterType.rate_gauss
+                            #     param.type = ParameterType.rate_gauss
