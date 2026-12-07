@@ -1,6 +1,7 @@
 # coding: utf-8
 
 from __future__ import annotations
+from columnflow.production.normalization import normalization_weights
 
 import law
 import functools
@@ -23,7 +24,8 @@ set_ak_column_f32 = functools.partial(set_ak_column, value_type=np.float32)
 
 
 @producer(
-    uses={"Jet.*", "GenPart.*", "GenJet.*"},  # "genTtbarId", "GenJet.*"} --> can only be used for ttbar processes
+    # "genTtbarId", "GenJet.*"} --> can only be used for ttbar processes
+    uses={"Jet.*", "GenPart.*", "GenJet.*"},
     produces={
         "GenJet.matchClass", "GenJet.matchDR", "GenJet.matchAmbiguous",
         "Jet.matchClass", "Jet.matchDR", "Jet.matchAmbiguous",
@@ -39,7 +41,8 @@ def jet_gen_matching_gatja(self: Producer, events: ak.Array, **kwargs) -> ak.Arr
     absid_all = abs(gp.pdgId)
 
     is_b = (absid_all == 5)
-    isParton = is_b & gp.hasFlags("fromHardProcess") & gp.hasFlags("isLastCopy")
+    isParton = is_b & gp.hasFlags(
+        "fromHardProcess") & gp.hasFlags("isLastCopy")
     partons = gp[isParton]
 
     def gather_int(vals, idx, fill):
@@ -121,13 +124,14 @@ def jet_gen_matching_gatja(self: Producer, events: ak.Array, **kwargs) -> ak.Arr
     jets = ak.with_field(
         jets,
         ak.values_astype(ak.where(valid, matched_genjets.matchClass, -1),
-        np.int8),
+                         np.int8),
         "matchClass",
     )
 
     jets = ak.with_field(
         jets,
-        ak.values_astype(ak.where(valid, matched_genjets.matchDR, 999.0), np.float32),
+        ak.values_astype(
+            ak.where(valid, matched_genjets.matchDR, 999.0), np.float32),
         "matchDR",
     )
 
@@ -140,9 +144,9 @@ def jet_gen_matching_gatja(self: Producer, events: ak.Array, **kwargs) -> ak.Arr
     events["Jet"] = jets
 
     print("H:", ak.sum(events.Jet.matchClass == 1),
-        "T:", ak.sum(events.Jet.matchClass == 2),
-        "Z:", ak.sum(events.Jet.matchClass == 3),
-        "Others:", ak.sum(events.Jet.matchClass == -1))
+          "T:", ak.sum(events.Jet.matchClass == 2),
+          "Z:", ak.sum(events.Jet.matchClass == 3),
+          "Others:", ak.sum(events.Jet.matchClass == -1))
 
     return events
 
@@ -233,8 +237,10 @@ def gatja_input_features(
     if self.dataset_inst.is_mc:
         events = self[event_weights](events, **kwargs)
     if self.dataset_inst.is_data:  # Gepadded da Data -> hat kein MC Gewicht
-        events = set_ak_column_f32(events, "weights", ak.ones_like(events.mli_n_jet))
-        events = set_ak_column_f32(events, "btag_weight", ak.ones_like(events.mli_n_jet))
+        events = set_ak_column_f32(
+            events, "weights", ak.ones_like(events.mli_n_jet))
+        events = set_ak_column_f32(
+            events, "btag_weight", ak.ones_like(events.mli_n_jet))
     # add behavior and define new collections (e.g. Lepton)
     events = self[prepare_objects](events, **kwargs)
     jet_mask = (events.Jet["pt"] < 10_000) & (abs(events.Jet["eta"]) < 2.5)
@@ -269,38 +275,49 @@ def gatja_input_features(
     events = set_ak_column_f32(events, "event_id", events.event)
 
     for i in range(8):
-        events = set_ak_column_f32(events, f"jetPT{i+1}", ak.fill_none(padded_jets["pt"][:, i], padding_value))
+        events = set_ak_column_f32(
+            events, f"jetPT{i+1}", ak.fill_none(padded_jets["pt"][:, i], padding_value))
         # events = set_ak_column_f32(events, f"bjetPT{i+1}", ak.fill_none(padded_bjets["pt"][:, i], -10.0))
-        events = set_ak_column_f32(events, f"jetEta{i+1}", ak.fill_none(padded_jets["eta"][:, i], padding_value))
+        events = set_ak_column_f32(
+            events, f"jetEta{i+1}", ak.fill_none(padded_jets["eta"][:, i], padding_value))
         # events = set_ak_column_f32(events, f"bjetEta{i+1}", ak.fill_none(padded_bjets["eta"][:, i], -6.0))
-        events = set_ak_column_f32(events, f"jetPhi{i+1}", ak.fill_none(padded_jets["phi"][:, i], padding_value))
+        events = set_ak_column_f32(
+            events, f"jetPhi{i+1}", ak.fill_none(padded_jets["phi"][:, i], padding_value))
         # events = set_ak_column_f32(events, f"bjetPhi{i+1}", ak.fill_none(padded_bjets["phi"][:, i], -6.0))
 
     for i in range(2):
-        events = set_ak_column_f32(events, f"leptonPT{i+1}", ak.fill_none(padded_lepton["pt"][:, i], padding_value))
-        events = set_ak_column_f32(events, f"leptonEta{i+1}", ak.fill_none(padded_lepton["eta"][:, i], padding_value))
-        events = set_ak_column_f32(events, f"leptonPhi{i+1}", ak.fill_none(padded_lepton["phi"][:, i], padding_value))
+        events = set_ak_column_f32(
+            events, f"leptonPT{i+1}", ak.fill_none(padded_lepton["pt"][:, i], padding_value))
+        events = set_ak_column_f32(
+            events, f"leptonEta{i+1}", ak.fill_none(padded_lepton["eta"][:, i], padding_value))
+        events = set_ak_column_f32(
+            events, f"leptonPhi{i+1}", ak.fill_none(padded_lepton["phi"][:, i], padding_value))
 
     bjetaveragemass = ak.mean(bjets.mass, axis=1)
-    events = set_ak_column_f32(events, "bjetAverageMass", ak.fill_none(ak.nan_to_none(bjetaveragemass), padding_value))
+    events = set_ak_column_f32(events, "bjetAverageMass", ak.fill_none(
+        ak.nan_to_none(bjetaveragemass), padding_value))
     jetaveragemass = ak.mean(jets.mass, axis=1)
 
     events = set_ak_column_f32(
         events, "jetAverageMass", ak.where(
-            ak.num(events.Jet) > 0, ak.sum(events.Jet.mass, axis=1) / ak.num(events.Jet), padding_value,
+            ak.num(events.Jet) > 0, ak.sum(events.Jet.mass, axis=1) /
+            ak.num(events.Jet), padding_value,
         ),
     )
     events = set_ak_column_f32(
         events, "bjetAverageMassSqr", ak.fill_none(
-            ak.nan_to_none(bjetaveragemass * bjetaveragemass * ak.num(bjets)), padding_value,
+            ak.nan_to_none(bjetaveragemass * bjetaveragemass *
+                           ak.num(bjets)), padding_value,
         ),
     )
     events = set_ak_column_f32(
-        events, "jetAverageMassSqr", ak.fill_none(ak.nan_to_none(jetaveragemass * jetaveragemass * ak.num(jets)), padding_value),
+        events, "jetAverageMassSqr", ak.fill_none(ak.nan_to_none(
+            jetaveragemass * jetaveragemass * ak.num(jets)), padding_value),
     )
     events = set_ak_column_f32(events, "jetHT", ak.sum(jets.pt, axis=1))
     events = set_ak_column_f32(events, "bjetHT", ak.sum(bjets.pt, axis=1))
-    events = set_ak_column_f32(events, "lightjetHT", ak.sum(events.Lightjet.pt, axis=1))
+    events = set_ak_column_f32(
+        events, "lightjetHT", ak.sum(events.Lightjet.pt, axis=1))
     events = ak.with_field(events, ak.num(events.Jet), "jetNumber")
     n_bjets = ak.num(bjets, axis=1)
     events = ak.with_field(events, n_bjets, "bjetNumber")
@@ -363,7 +380,8 @@ def gatja_input_features(
     events = set_ak_column_f32(events, "metPhi", events.mli_met_phi)
     events = set_ak_column_f32(events, "btag_weight", events.btag_weight)
     if self.dataset_inst.is_mc:
-        events = set_ak_column_f32(events, "weights", events.stitched_normalization_weight)
+        events = set_ak_column_f32(
+            events, "weights", events.stitched_normalization_weight)
 
     # def chi2_higgs_indices(events, objs, padded_objs, prefix, n_pad=8):
     #     n_objs = ak.num(objs, axis=1)
@@ -417,25 +435,30 @@ def gatja_input_features(
         # events = set_ak_column_f32(events, f"bjetMass{i+1}", mass_filled)
 
     for i in range(8):
-        events = set_ak_column_f32(events, f"jetBTagDisc{i+1}", ak.fill_none(padded_jets.btagUParTAK4B[:, i], padding_value))
+        events = set_ak_column_f32(
+            events, f"jetBTagDisc{i+1}", ak.fill_none(padded_jets.btagUParTAK4B[:, i], padding_value))
         # events = set_ak_column_f32(events, f"bjetBTagDisc{i+1}", ak.fill_none(padded_bjets.btagUParTAK4B[:, i], -6.0))
         events = set_ak_column_f32(
-            events, f"jetBTagDisDisc{i+1}", ak.fill_none(padded_jets.discrete_b_score[:, i], padding_value),
+            events, f"jetBTagDisDisc{i+1}", ak.fill_none(
+                padded_jets.discrete_b_score[:, i], padding_value),
         )
         # events = set_ak_column_f32(
         #     events, f"bjetBTagDisDisc{i+1}", ak.fill_none(padded_bjets.discrete_b_score[:, i], -6.0),
         # )
     if self.dataset_inst.is_mc:
-        match_class = ak.fill_none(ak.pad_none(jets.matchClass, 8, clip=True), padding_value)
+        match_class = ak.fill_none(ak.pad_none(
+            jets.matchClass, 8, clip=True), padding_value)
 
         top = ak.values_astype(match_class == 2, "float32")
         z = ak.values_astype(match_class == 3, "float32")
         higgs = ak.values_astype(match_class == 1, "float32")
 
         for i in range(8):
-            events = set_ak_column_f32(events, f"jetTopMatched{i+1}", top[:, i])
+            events = set_ak_column_f32(
+                events, f"jetTopMatched{i+1}", top[:, i])
             events = set_ak_column_f32(events, f"jetZMatched{i+1}", z[:, i])
-            events = set_ak_column_f32(events, f"jetHiggsMatched{i+1}", higgs[:, i])
+            events = set_ak_column_f32(
+                events, f"jetHiggsMatched{i+1}", higgs[:, i])
 
         # match_class_bjet = ak.fill_none(ak.pad_none(bjets.matchClass, 8, clip=True), -1)
 
@@ -502,7 +525,7 @@ def gatja_input_features(
         "jetlep1mass1", "jetlep1mass2", "jetlep1mass3", "jetlep1mass4", "jetlep1mass5", "jetlep1mass6", "jetlep1mass7", "jetlep1mass8",
         "jetlep2mass1", "jetlep2mass2", "jetlep2mass3", "jetlep2mass4", "jetlep2mass5", "jetlep2mass6", "jetlep2mass7", "jetlep2mass8",
         "m_ll", "pt_ll", "dR_ll",
-        "mTmet1", "mTmet2", "dphimet1", "dphimet2",
+        "lepmTmet1", "lepmTmet2", "lepdphimet1", "lepdphimet2",
     },
 )
 def input_features_extension_pair_relations_discret(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
@@ -548,7 +571,8 @@ def input_features_extension_pair_relations_discret(self: Producer, events: ak.A
     pt_jj = pair_matrix(dijet.pt)
     dr_jj = pair_matrix(jets_a.delta_r(jets_b))
     partner_score = pair_matrix(jets_b.discrete_b_score)
-    partner_is_b = ak.fill_none(pair_matrix(jets_b[btag_column]) >= btag_wp_score, False)
+    partner_is_b = ak.fill_none(pair_matrix(
+        jets_b[btag_column]) >= btag_wp_score, False)
     dm_jj_125 = abs(m_jj - mass_higgs)
 
     jet_features = {
@@ -559,11 +583,16 @@ def input_features_extension_pair_relations_discret(self: Producer, events: ak.A
         "125minmjjbtag": per_jet(take_argmin(partner_score, dm_jj_125), padding_value),
     }
 
-    b_key = ak.mask(dm_jj_125, partner_is_b)  # b-tagged partner with m_jj closest to m_h
-    jet_features["bPartnermin125dm"] = per_jet(take_argmin(m_jj - mass_higgs, b_key), padding_value)
-    jet_features["bPartnermin125btag"] = per_jet(take_argmin(partner_score, b_key), padding_value)
-    jet_features["bPartnermin125dR"] = per_jet(take_argmin(dr_jj, b_key), padding_value)
-    jet_features["bPartnermin125pt"] = per_jet(take_argmin(pt_jj, b_key), padding_value)
+    # b-tagged partner with m_jj closest to m_h
+    b_key = ak.mask(dm_jj_125, partner_is_b)
+    jet_features["bPartnermin125dm"] = per_jet(
+        take_argmin(m_jj - mass_higgs, b_key), padding_value)
+    jet_features["bPartnermin125btag"] = per_jet(
+        take_argmin(partner_score, b_key), padding_value)
+    jet_features["bPartnermin125dR"] = per_jet(
+        take_argmin(dr_jj, b_key), padding_value)
+    jet_features["bPartnermin125pt"] = per_jet(
+        take_argmin(pt_jj, b_key), padding_value)
 
     jets_vector = ak.with_name(padded_jets, "PtEtaPhiMLorentzVector")
 
@@ -578,21 +607,26 @@ def input_features_extension_pair_relations_discret(self: Producer, events: ak.A
     lepton1_dR, lepton1_mass = jet_lepton_features(lepton1)
     lepton2_dR, lepton2_mass = jet_lepton_features(lepton2)
 
-    lepton1_closer = ((lepton1_dR != padding_value) & ((lepton2_dR == padding_value) | (lepton1_dR <= lepton2_dR)))
+    lepton1_closer = ((lepton1_dR != padding_value) & (
+        (lepton2_dR == padding_value) | (lepton1_dR <= lepton2_dR)))
     jet_features["lep1dR"] = per_jet(lepton1_dR, padding_value)
     jet_features["lep1mass"] = per_jet(lepton1_mass, padding_value)
     jet_features["lep2dR"] = per_jet(lepton2_dR, padding_value)
     jet_features["lep2mass"] = per_jet(lepton2_mass, padding_value)
-    jet_features["lepmindR"] = per_jet(ak.where(lepton1_closer, lepton1_dR, lepton2_dR), padding_value)
-    jet_features["lepmindRmass"] = per_jet(ak.where(lepton1_closer, lepton1_mass, lepton2_mass), padding_value)
+    jet_features["lepmindR"] = per_jet(
+        ak.where(lepton1_closer, lepton1_dR, lepton2_dR), padding_value)
+    jet_features["lepmindRmass"] = per_jet(
+        ak.where(lepton1_closer, lepton1_mass, lepton2_mass), padding_value)
 
     for i in range(8):
         for name, val in jet_features.items():
             events = set_ak_column_f32(events, f"jet{name}{i+1}", val[:, i])
 
     for k, lepton in ((1, lepton1), (2, lepton2)):
-        dphi_met = (lepton.phi - events.mli_met_phi + np.pi) % (2 * np.pi) - np.pi
-        mt_met = np.sqrt(2 * lepton.pt * events.mli_met_pt * (1 - np.cos(dphi_met)))
+        dphi_met = (lepton.phi - events.mli_met_phi +
+                    np.pi) % (2 * np.pi) - np.pi
+        mt_met = np.sqrt(2 * lepton.pt * events.mli_met_pt *
+                         (1 - np.cos(dphi_met)))
         lep_features = {
             "mTmet": ak.fill_none(mt_met, padding_value),
             "dphimet": ak.fill_none(abs(dphi_met), padding_value),
@@ -601,14 +635,18 @@ def input_features_extension_pair_relations_discret(self: Producer, events: ak.A
             events = set_ak_column_f32(events, f"lep{name}{k}", val)
 
     dilepton = lepton1 + lepton2
-    events = set_ak_column_f32(events, "m_ll", ak.fill_none(dilepton.mass, padding_value))
-    events = set_ak_column_f32(events, "pt_ll", ak.fill_none(dilepton.pt, padding_value))
-    events = set_ak_column_f32(events, "dR_ll", ak.fill_none(lepton1.delta_r(lepton2), padding_value))
+    events = set_ak_column_f32(
+        events, "m_ll", ak.fill_none(dilepton.mass, padding_value))
+    events = set_ak_column_f32(
+        events, "pt_ll", ak.fill_none(dilepton.pt, padding_value))
+    events = set_ak_column_f32(events, "dR_ll", ak.fill_none(
+        lepton1.delta_r(lepton2), padding_value))
     return events
 
 
 @producer(
-    uses={increment_stats, "process_id", "fold_indices", "event_weight", "bjetNumber", "leptonPT2"},
+    uses={increment_stats, "process_id", "fold_indices",
+          "event_weight", "bjetNumber", "leptonPT2"},
 )
 def gatja_prepml_bjet_lepton(
     self: Producer,
@@ -621,7 +659,8 @@ def gatja_prepml_bjet_lepton(
 ) -> ak.Array:
 
     if task.task_family == "cf.PrepareMLEvents":
-        bjet_mask = events.bjetNumber >= 3  # Select events with at least 3 jets for gatja training
+        # Select events with at least 3 jets for gatja training
+        bjet_mask = events.bjetNumber >= 3
         lepton_mask = events.leptonPT2 > 15
 
         mask = bjet_mask & lepton_mask
@@ -666,9 +705,6 @@ def gatja_prepml_bjet_lepton(
     return events
 
 
-from columnflow.production.normalization import normalization_weights
-
-
 @producer(
     uses={normalization_weights},
     produces={normalization_weights, "event_weight"},
@@ -678,5 +714,6 @@ def gatja_event_weight(self: Producer, events: ak.Array, **kwargs) -> ak.Array:
     # Not directly used in the Gatja Training -> Event weights are required for the usual ML Training
     # In Gatja this is just used as a placeholder
     events = self[normalization_weights](events, **kwargs)
-    events = set_ak_column(events, "event_weight", events.normalization_weight, value_type=np.float32)
+    events = set_ak_column(events, "event_weight",
+                           events.normalization_weight, value_type=np.float32)
     return events

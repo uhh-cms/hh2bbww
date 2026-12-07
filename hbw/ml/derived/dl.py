@@ -131,6 +131,7 @@ class DenseClassifierDL(DenseModelMixin, ModelFitMixin, MLClassifierBase):
     _default__weighting: str = "xsec"
     _default__optimizer: str = "adam"
     _default__ensemble_size: int = 1
+    _default__ensemble_seed: int = 125125
 
     # overwriting ModelFitMixin parameters
     _default__callbacks: set = {
@@ -149,7 +150,7 @@ class DenseClassifierDL(DenseModelMixin, ModelFitMixin, MLClassifierBase):
         # base params
         "data_loader", "input_features", "train_val_test_split",
         "processes", "sub_process_class_factors", "class_factors", "train_nodes",
-        "negative_weights", "folds", "weighting", "ensemble_size",
+        "negative_weights", "folds", "weighting", "ensemble_size", "ensemble_seed",
         # DenseModelMixin
         "activation", "layers", "dropout", "learningrate", "batchnorm", "l2regularization", "optimizer",
         # ModelFitMixin
@@ -165,7 +166,7 @@ class DenseClassifierDL(DenseModelMixin, ModelFitMixin, MLClassifierBase):
         "activation", "layers", "dropout", "learningrate", "batchnorm", "l2regularization", "optimizer", "weighting",
         # ModelFitMixin
         "callbacks", "reduce_lr_factor", "reduce_lr_patience",
-        "epochs", "batchsize",
+        "epochs", "batchsize", "ensemble_size", "ensemble_seed",
     }
 
     def __init__(

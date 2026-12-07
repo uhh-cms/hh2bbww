@@ -90,7 +90,8 @@ class Training_GATJA_Base(MLClassifierBase):
     warmup_fraction = None
     lamb_weight_decay = None
 
-    settings_parameters = MLClassifierBase.settings_parameters | {"seed"}
+    settings_parameters = MLClassifierBase.settings_parameters | {
+        "seed", "ensemble_size", "ensemble_seed"}
     bookkeep_params = MLClassifierBase.bookkeep_params | {"seed"}
 
     @property

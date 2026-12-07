@@ -53,8 +53,11 @@ def del_sub_proc_stats(
     uses={IF_SL(catid_sr), IF_DL(catid_mll_low_narrow), IF_DL(catid_hhh_sr), increment_stats, prepare_objects, "process_id", "fold_indices"},  # noqa E501
     produces={"event_weight"},
     extra_categorizer=None,
+    extra_categorizer_combination="or",
     h_prod=None,
     skip_sr_categorizer=False,
+    require_producer=None,
+    require_mlmodel=None,
 )
 def prepml(
     self: Producer,
@@ -262,30 +265,17 @@ def prepml_init(self):
 
 
 prepml_eq2b = prepml.derive("prepml_eq2b", cls_dict={
-                            "extra_categorizer": "catid_eq2b"})
+                            "extra_categorizer": ["catid_eq2b"],
+                            "require_mlmodel": None})
 prepml_eq3b = prepml.derive("prepml_eq3b", cls_dict={
-                            "extra_categorizer": "catid_eq3b"})
+                            "extra_categorizer": ["catid_eq3b"],
+                            "require_mlmodel": None})
 prepml_geq4b = prepml.derive("prepml_geq4b", cls_dict={
-                             "extra_categorizer": "catid_geq4b"})
+                             "extra_categorizer": ["catid_geq4b"],
+                             "require_mlmodel": None})
 prepml_geq3b = prepml.derive("prepml_geq3b", cls_dict={
-                             "extra_categorizer": "catid_geq3b"})
-prepml_geq3b_boosted = prepml.derive("prepml_geq3b_boosted", cls_dict={
-                                     "extra_categorizer": "catid_geq3b_boosted"})
-prepml_boosted = prepml.derive("prepml_boosted", cls_dict={
-                               "extra_categorizer": "catid_boosted"})
-prepml_met40 = prepml.derive("prepml_met40", cls_dict={
-                             "extra_categorizer": "mask_fn_met_geq40"})
-prepml_fatjet = prepml.derive("prepml_fatjet", cls_dict={
-                              "extra_categorizer": "catid_fatjet"})
-prepml_2j = prepml.derive("prepml_2j", cls_dict={
-                          "extra_categorizer": "catid_2njet"})
-# prepml_hhh_sr = prepml.derive("prepml_hhh_sr", cls_dict={"extra_categorizer": "mask_fn_hhh_sr"})
-prepml_sr = prepml.derive("prepml_hhh_sr", cls_dict={
-                          "extra_categorizer": "mask_fn_hhh_sr"})
-prepml_lep2pt15 = prepml.derive("prepml_lep2pt15", cls_dict={
-                                "extra_categorizer": "mask_fn_lep2_pt15"})
-prepml_lep2pt10 = prepml.derive("prepml_lep2pt10", cls_dict={
-                                "extra_categorizer": "mask_fn_lep2_pt10"})
+                             "extra_categorizer": ["catid_geq3b"],
+                             "require_mlmodel": None})
 prepml_hhh_signal_3b = prepml.derive("prepml_hhh_signal_3b", cls_dict={
     "extra_categorizer": ["catid_ml_hhh_signal", "catid_eq3b"],
     "require_mlmodel": "Cat_3b",

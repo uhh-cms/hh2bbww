@@ -1337,18 +1337,37 @@ def add_config(
 
     # Recoil corrections taken from https://gitlab.cern.ch/cms-higgs-leprare/hleprare/-/blob/master/DYandRecoilCorrlib/DY_pTll_recoil_corrections_v5.json.gz?ref_type=heads # noqa: E501
     recoil_path = "/afs/cern.ch/user/l/lmarkus/public/recoil_correction"
-    add_external(
-        "dy_recoil_sf", (f"{recoil_path}/DY_pTll_recoil_corrections_v5.json.gz", "v2"))
-    # add_external("dy_weight_sf", (f"{json_mirror}/data/dy/DY_pTll_weights_v2.json.gz", "v2"))
+    add_external("dy_recoil_sf",
+                 (f"{recoil_path}/Recoil_corrections_v5.json.gz", "v2"))
+    add_external("dy_weight_sf",
+                 (f"{json_mirror}/data/dy/DY_pTll_weights_v2.json.gz", "v2"))
     # add_external("dy_recoil_sf", (f"{json_mirror}/data/dy/Recoil_corrections_v2.json.gz", "v2"))
 
-    cfg.x.dy_weight_config = DrellYanConfig(
-        era=cfg.x.cpn_tag,
-        order="NLO",  # only when using v2
-        correction="DY_pTll_reweighting",
-        unc_correction="DY_pTll_reweighting_N_uncertainty",
-    )
-    if year < 2024:
+    # cfg.x.dy_weight_config = DrellYanConfig(
+    #     era=cfg.x.cpn_tag,
+    #     order="NLO",  # only when using v2
+    #     correction="DY_pTll_reweighting",
+    #     unc_correction="DY_pTll_reweighting_N_uncertainty",
+    # )
+    # cfg.x.dy_recoil_config = DrellYanConfig(
+    #     era=cfg.x.cpn_tag,
+    #     order="NLO",  # only when using v2
+    #     correction="Recoil_correction_QuantileMapHist",
+    #     unc_correction="Recoil_correction_Uncertainty",
+    # )
+    # recoil_path = "/afs/cern.ch/user/l/lmarkus/public/recoil_correction"
+    # add_external(
+    #     "dy_recoil_sf", (f"{recoil_path}/DY_pTll_recoil_corrections_v5.json.gz", "v2"))
+    # # add_external("dy_weight_sf", (f"{json_mirror}/data/dy/DY_pTll_weights_v2.json.gz", "v2"))
+    # # add_external("dy_recoil_sf", (f"{json_mirror}/data/dy/Recoil_corrections_v2.json.gz", "v2"))
+
+    # cfg.x.dy_weight_config = DrellYanConfig(
+    #     era=cfg.x.cpn_tag,
+    #     order="NLO",  # only when using v2
+    #     correction="DY_pTll_reweighting",
+    #     unc_correction="DY_pTll_reweighting_N_uncertainty",
+    # )
+    if year <= 2024:
         cfg.x.dy_recoil_config = DrellYanConfig(
             era=cfg.x.cpn_tag,
             order="NLO",  # only when using v2
@@ -1361,12 +1380,18 @@ def add_config(
                 "ResolDown": "recoilres_down",
             },
         )
-    else:
+    elif year > 2024:
         cfg.x.dy_recoil_config = DrellYanConfig(
             era="2024",  # cfg.x.cpn_tag,  # TODO: Setup for 2025
             order="NLO",  # only when using v2
             correction="Recoil_correction_QuantileMapHist",
             unc_correction="Recoil_correction_Uncertainty",
+            systs={
+                "RespUp": "recoilresp_up",
+                "RespDown": "recoilresp_down",
+                "ResolUp": "recoilres_up",
+                "ResolDown": "recoilres_down",
+            },
         )
     # TODO: implement these in the config for year 2022/23 since they are available herre already not 2024
     # for syst, postfix in [
@@ -1454,7 +1479,7 @@ def add_config(
     cfg.x.keep_columns = DotDict.wrap({
         "cf.MergeSelectionMasks": {
             "mc_weight", "normalization_weight", "process_id", "category_ids", "cutflow.*",
-            "HbbJet.n_subjets", "HbbJet.n_separated_jets", "HbbJet.max_dr_ak4", "gen_hbw_decay",
+            "HbbJet.n_subjets", "HbbJet.n_separated_jets", "HbbJet.max_dr_ak4", "gen_hbw_decay", "gen_hhh_decay",
         },
     })
 
@@ -1475,8 +1500,10 @@ def add_config(
         "murmuf_envelope_weight*", "mur_weight*", "muf_weight*",
         "btag_weight*",
         "nlo_dy_reweight_weight*",
+        "GenJet.hadronFlavour",
         # Gen particle information
         "gen_hbw_decay.*.*",
+        "gen_hhh_decay.*.*",
         # columns for btag reweighting crosschecks
         "njets", "ht", "nhf",
         # Jets (NOTE: we might want to store a local index to simplify selecting jet subcollections later on)

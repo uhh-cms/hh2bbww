@@ -4,16 +4,15 @@
 Definition of variables.
 """
 
+from hbw.config.styling import default_var_binning, default_var_unit
+from hbw.util import call_once_on_config
+from columnflow.columnar_util import EMPTY_FLOAT
 import order as od
 
 from columnflow.util import maybe_import
 
 np = maybe_import("numpy")
 ak = maybe_import("awkward")
-
-from columnflow.columnar_util import EMPTY_FLOAT
-from hbw.util import call_once_on_config
-from hbw.config.styling import default_var_binning, default_var_unit
 
 
 @call_once_on_config()
@@ -138,31 +137,36 @@ def add_variables(config: od.Config) -> None:
         aux={"x_max": 600, "rebin": 2},
     )
     config.add_variable(
-        name="weight_unweighted",  # used in histProducer specificially accessing this name to set weight=1
+        # used in histProducer specificially accessing this name to set weight=1
+        name="weight_unweighted",
         expression="weight",
         binning=(100, -10, 10),
         x_title="Event weight per MC event",
     )
     config.add_variable(
-        name="weight_unweighted1",  # used in histProducer specificially accessing this name to set weight=1
+        # used in histProducer specificially accessing this name to set weight=1
+        name="weight_unweighted1",
         expression="weight",
         binning=(100, -1, 1),
         x_title="Event weight per MC event",
     )
     config.add_variable(
-        name="weight_unweighted2",  # used in histProducer specificially accessing this name to set weight=1
+        # used in histProducer specificially accessing this name to set weight=1
+        name="weight_unweighted2",
         expression="weight",
         binning=(100, -0.1, 0.1),
         x_title="Event weight per MC event",
     )
     config.add_variable(
-        name="ttbb_correction_weight",  # used in histProducer specificially accessing this name to set weight=1
+        # used in histProducer specificially accessing this name to set weight=1
+        name="ttbb_correction_weight",
         expression="ttbb_correction_weight",
         binning=(100, -1, 1),
         x_title="Event weight per MC event",
     )
     config.add_variable(
-        name="ttbb_correction_weight2",  # used in histProducer specificially accessing this name to set weight=1
+        # used in histProducer specificially accessing this name to set weight=1
+        name="ttbb_correction_weight2",
         expression="ttbb_correction_weight",
         binning=(100, 0, 10),
         x_title="Event weight per MC event",
@@ -229,7 +233,8 @@ def add_variables(config: od.Config) -> None:
         name="high_jet_pt_strcat",
         # NOTE: for some reason passing the string directly produces ValueError due to different shapes, e.g.
         # ValueError: cannot broadcast RegularArray of size 7 with RegularArray of size 264
-        expression=lambda events: ak.where(events.Jet["pt"] > 50, ["high_pt"], ["low_pt"]),
+        expression=lambda events: ak.where(
+            events.Jet["pt"] > 50, ["high_pt"], ["low_pt"]),
         aux={
             "inputs": {"Jet.pt"},
             "axis_type": "strcat",
@@ -283,7 +288,8 @@ def add_variables(config: od.Config) -> None:
     config.add_variable(
         # NOTE: only works when running `prepare_objects` in HistProducer
         name="ptll",
-        expression=lambda events: (events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
+        expression=lambda events: (
+            events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
         binning=(240, 0., 1200.),
         unit="GeV",
         x_title=r"$p_{T}^{ll}$",
@@ -371,7 +377,8 @@ def add_variables(config: od.Config) -> None:
     config.add_variable(
         # NOTE: only works when running `prepare_objects` in HistProducer
         name="ptll_for_dy_corr",
-        expression=lambda events: (events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
+        expression=lambda events: (
+            events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
         binning=log_binning,
         log_x=True,
         unit="GeV",
@@ -387,7 +394,8 @@ def add_variables(config: od.Config) -> None:
     config.add_variable(
         # NOTE: only works when running `prepare_objects` in HistProducer
         name="ptll_for_dy_corr_V2",
-        expression=lambda events: (events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
+        expression=lambda events: (
+            events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
         binning=log_binning_V2,
         log_x=True,
         unit="GeV",
@@ -402,7 +410,8 @@ def add_variables(config: od.Config) -> None:
     config.add_variable(
         # NOTE: only works when running `prepare_objects` in HistProducer
         name="ptll_for_dy_corr_V3",
-        expression=lambda events: (events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
+        expression=lambda events: (
+            events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
         binning=log_binning_V2_print,
         log_x=True,
         unit="GeV",
@@ -418,7 +427,8 @@ def add_variables(config: od.Config) -> None:
     config.add_variable(
         # NOTE: only works when running `prepare_objects` in HistProducer
         name="ptll_short",
-        expression=lambda events: (events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
+        expression=lambda events: (
+            events.Lepton[:, 0] + events.Lepton[:, 1]).pt,
         binning=(75, 0., 150.),
         unit="GeV",
         x_title=r"$p_{T}^{ll}$",
@@ -431,7 +441,8 @@ def add_variables(config: od.Config) -> None:
 
     config.add_variable(
         name="dphi_lep_met",
-        expression=lambda events: abs(events.Lepton[:, 0].delta_phi(events[met_name])),
+        expression=lambda events: abs(
+            events.Lepton[:, 0].delta_phi(events[met_name])),
         binning=(40, 0., 3.2),
         unit="GeV",
         x_title=r"$\Delta \phi (l, MET)$",
@@ -455,7 +466,8 @@ def add_variables(config: od.Config) -> None:
 
     config.add_variable(
         name="n_incljet",
-        expression=lambda events: ak.num(events.Jet["pt"], axis=1) + ak.num(events.ForwardJet["pt"], axis=1),
+        expression=lambda events: ak.num(
+            events.Jet["pt"], axis=1) + ak.num(events.ForwardJet["pt"], axis=1),
         aux={"inputs": {"{ForwardJet,Jet}.pt"}},
         binning=(12, -0.5, 11.5),
         x_title="Number of jets",
@@ -475,7 +487,8 @@ def add_variables(config: od.Config) -> None:
         # NOTE: changing pt cut would also impact bjet cut + categories, which is not taken care of here
         config.add_variable(
             name=f"n_jet_pt{pt}",
-            expression=lambda events, pt=pt: ak.sum(events.Jet["pt"] > pt, axis=1),
+            expression=lambda events, pt=pt: ak.sum(
+                events.Jet["pt"] > pt, axis=1),
             aux={"inputs": {"Jet.pt"}},
             binning=(12, -0.5, 11.5),
             x_title="Number of jets (pt > {pt} GeV)".format(pt=pt),
@@ -483,7 +496,8 @@ def add_variables(config: od.Config) -> None:
         )
         config.add_variable(
             name=f"n_barreljet_pt{pt}",
-            expression=lambda events, pt=pt: ak.sum((events.Jet["pt"] > pt) & (abs(events.Jet["eta"]) < 1.3), axis=1),
+            expression=lambda events, pt=pt: ak.sum(
+                (events.Jet["pt"] > pt) & (abs(events.Jet["eta"]) < 1.3), axis=1),
             aux={"inputs": {"Jet.pt", "Jet.eta"}},
             binning=(12, -0.5, 11.5),
             x_title="Number of jets (pt > {pt} GeV, barrel)".format(pt=pt),
@@ -491,7 +505,8 @@ def add_variables(config: od.Config) -> None:
         )
         config.add_variable(
             name=f"n_endcapjet_pt{pt}",
-            expression=lambda events, pt=pt: ak.sum((events.Jet["pt"] > pt) & (abs(events.Jet["eta"]) >= 1.3), axis=1),
+            expression=lambda events, pt=pt: ak.sum(
+                (events.Jet["pt"] > pt) & (abs(events.Jet["eta"]) >= 1.3), axis=1),
             aux={"inputs": {"Jet.pt", "Jet.eta"}},
             binning=(12, -0.5, 11.5),
             x_title="Number of jets (pt > {pt} GeV, endcap)".format(pt=pt),
@@ -501,7 +516,8 @@ def add_variables(config: od.Config) -> None:
     btag_column = config.x.btag_column
     config.add_variable(
         name="n_btag",
-        expression=lambda events: ak.sum(events.Jet[btag_column] > config.x.btag_wp_score, axis=1),
+        expression=lambda events: ak.sum(
+            events.Jet[btag_column] > config.x.btag_wp_score, axis=1),
         aux={"inputs": {f"Jet.{btag_column}"}},
         binning=(12, -0.5, 11.5),
         x_title=f"Number of b-tagged jets ({btag_column})",
@@ -511,7 +527,8 @@ def add_variables(config: od.Config) -> None:
         deepjet_wps = config.x.btag_working_points.deepjet
         config.add_variable(
             name="n_deepjet_loose",
-            expression=lambda events: ak.sum(events.Jet.btagDeepFlavB > deepjet_wps.loose, axis=1),
+            expression=lambda events: ak.sum(
+                events.Jet.btagDeepFlavB > deepjet_wps.loose, axis=1),
             aux={"inputs": {"Jet.btagDeepFlavB"}},
             binning=(12, -0.5, 11.5),
             x_title="Number of deepjets (loose WP)",
@@ -519,7 +536,8 @@ def add_variables(config: od.Config) -> None:
         )
         config.add_variable(
             name="n_deepjet_medium",
-            expression=lambda events: ak.sum(events.Jet.btagDeepFlavB > deepjet_wps.medium, axis=1),
+            expression=lambda events: ak.sum(
+                events.Jet.btagDeepFlavB > deepjet_wps.medium, axis=1),
             aux={"inputs": {"Jet.btagDeepFlavB"}},
             binning=(7, -0.5, 6.5),
             x_title="Number of deepjets (medium WP)",
@@ -527,7 +545,8 @@ def add_variables(config: od.Config) -> None:
         )
         config.add_variable(
             name="n_deepjet_tight",
-            expression=lambda events: ak.sum(events.Jet.btagDeepFlavB > deepjet_wps.tight, axis=1),
+            expression=lambda events: ak.sum(
+                events.Jet.btagDeepFlavB > deepjet_wps.tight, axis=1),
             aux={"inputs": {"Jet.btagDeepFlavB"}},
             binning=(7, -0.5, 6.5),
             x_title="Number of deepjets (tight WP)",
@@ -537,7 +556,8 @@ def add_variables(config: od.Config) -> None:
         particlenet_wps = config.x.btag_working_points.particlenet
         config.add_variable(
             name="n_particlenet_loose",
-            expression=lambda events: ak.sum(events.Jet.btagPNetB > particlenet_wps.loose, axis=1),
+            expression=lambda events: ak.sum(
+                events.Jet.btagPNetB > particlenet_wps.loose, axis=1),
             aux={"inputs": {"Jet.btagPNetB"}},
             binning=(7, -0.5, 6.5),
             x_title="Number of pnet jets (loose WP)",
@@ -545,7 +565,8 @@ def add_variables(config: od.Config) -> None:
         )
         config.add_variable(
             name="n_particlenet_medium",
-            expression=lambda events: ak.sum(events.Jet.btagPNetB > particlenet_wps.medium, axis=1),
+            expression=lambda events: ak.sum(
+                events.Jet.btagPNetB > particlenet_wps.medium, axis=1),
             aux={"inputs": {"Jet.btagPNetB"}},
             binning=(7, -0.5, 6.5),
             x_title="Number of pnet jets (medium WP)",
@@ -553,7 +574,8 @@ def add_variables(config: od.Config) -> None:
         )
         config.add_variable(
             name="n_particlenet_tight",
-            expression=lambda events: ak.sum(events.Jet.btagPNetB > particlenet_wps.tight, axis=1),
+            expression=lambda events: ak.sum(
+                events.Jet.btagPNetB > particlenet_wps.tight, axis=1),
             aux={"inputs": {"Jet.btagPNetB"}},
             binning=(7, -0.5, 6.5),
             x_title="Number of pnet jets (tight WP)",
@@ -629,7 +651,8 @@ def add_variables(config: od.Config) -> None:
     config.add_variable(
         name="lt",
         expression=lambda events: (
-            ak.sum(events.Muon["pt"], axis=1) + ak.sum(events.Muon["pt"], axis=1) + events[met_name]["pt"]
+            ak.sum(events.Muon["pt"], axis=1) +
+            ak.sum(events.Muon["pt"], axis=1) + events[met_name]["pt"]
         ),
         aux={"inputs": {"Muon.pt", "Electron.pt", "MET.pt"}},
         binning=(40, 0, 1200),
@@ -640,7 +663,8 @@ def add_variables(config: od.Config) -> None:
         name="ht_bjet_norm",
         expression=lambda events: ak.sum(events.Jet["pt"], axis=1),
         aux={"inputs": {"Jet.pt"}},
-        binning=[0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1450, 1700, 2400],
+        binning=[0, 100, 200, 300, 400, 500, 600, 700, 800,
+                 900, 1000, 1100, 1200, 1300, 1450, 1700, 2400],
         unit="GeV",
         x_title="HT",
     )
@@ -746,12 +770,17 @@ def add_variables(config: od.Config) -> None:
             )
 
     # Barrel and endcap jets
-    barreljet_expr = lambda events, field, i: (
-        ak.fill_none(ak.pad_none(events.Jet[abs(events.Jet["eta"]) < 1.3], i + 1)[field], EMPTY_FLOAT)[:, i]
-    )
-    endcapjet_expr = lambda events, field, i: (
-        ak.fill_none(ak.pad_none(events.Jet[abs(events.Jet["eta"]) >= 1.3], i + 1)[field], EMPTY_FLOAT)[:, i]
-    )
+    def barreljet_expr(events, field, i):
+        return (
+            ak.fill_none(ak.pad_none(
+                events.Jet[abs(events.Jet["eta"]) < 1.3], i + 1)[field], EMPTY_FLOAT)[:, i]
+        )
+
+    def endcapjet_expr(events, field, i):
+        return (
+            ak.fill_none(ak.pad_none(
+                events.Jet[abs(events.Jet["eta"]) >= 1.3], i + 1)[field], EMPTY_FLOAT)[:, i]
+        )
 
     for i in range(3):
         config.add_variable(
@@ -841,44 +870,15 @@ def add_variables(config: od.Config) -> None:
         xbb_btag_wp_score_medium = config.x.btag_working_points.particlenet_xbb_vs_qcd.medium
         config.add_variable(
             name="n_fatjet_xbb_medium",
-            expression=lambda events: ak.sum(events.FatBjet.particleNet_XbbVsQCD > xbb_btag_wp_score_medium, axis=1),
+            expression=lambda events: ak.sum(
+                events.FatBjet.particleNet_XbbVsQCD > xbb_btag_wp_score_medium, axis=1),
             null_value=EMPTY_FLOAT,
             binning=(5, -0.5, 4.5),
             x_title="Number of FatJets (ParticleNet XbbVsQCD medium WP)",
-            aux={"inputs": {"FatJet.{pt,eta,phi,mass,particleNet_XbbVsQCD,particleNetWithMass_HbbvsQCD}"}},
+            aux={"inputs": {
+                "FatJet.{pt,eta,phi,mass,particleNet_XbbVsQCD,particleNetWithMass_HbbvsQCD}"}},
             discrete_x=True,
         )
-    config.add_variable(
-        name="FatJet_globalParT3_Xbb",
-        expression="FatJet.globalParT3_Xbb",
-        null_value=EMPTY_FLOAT,
-        binning=(40, 0.0, 1.0),
-        x_title="FatJets discriminant (FatJet_globalParT3_Xbb)",
-    )
-    config.add_variable(
-        name="FatJet_globalParT3_discriminant",
-        expression=lambda events: (events.FatJet.globalParT3_Xbb / (events.FatJet.globalParT3_Xbb + events.FatJet.globalParT3_QCD)),  # noqa: E501
-        null_value=EMPTY_FLOAT,
-        binning=(40, 0.0, 1.0),
-        x_title="globalParT3 discriminant (Xbb vs QCD)",
-        aux={"inputs": {"FatJet.{globalParT3_Xbb,globalParT3_QCD}"}},
-    )
-    config.add_variable(
-        name="FatJet0_globalParT3_discriminant",
-        expression=lambda events: (events.FatJet[:, 0].globalParT3_Xbb / (events.FatJet[:, 0].globalParT3_Xbb + events.FatJet[:, 0].globalParT3_QCD)),  # noqa: E501
-        null_value=EMPTY_FLOAT,
-        binning=(40, 0.0, 1.0),
-        x_title="globalParT3 discriminant (Xbb vs QCD)",
-        aux={"inputs": {"FatJet.{globalParT3_Xbb,globalParT3_QCD}"}},
-    )
-    config.add_variable(
-        name="FatJet_globalParT3_discriminant1",
-        expression=lambda events: (events.FatJet.globalParT3_Xbb / (events.FatJet.globalParT3_Xbb + events.FatJet.globalParT3_QCD)),  # noqa: E501
-        null_value=EMPTY_FLOAT,
-        binning=(40, 0.65, 1.0),
-        x_title="globalParT3 discriminant (Xbb vs QCD)",
-        aux={"inputs": {"FatJet.{globalParT3_Xbb,globalParT3_QCD}"}},
-    )
     # hbb_btag_wp_score_medium = config.x.btag_working_points.particlenet_hbb_vs_qcd.medium
     # config.add_variable(
     #     name="n_fatjet_hbb_medium",
@@ -913,7 +913,8 @@ def add_variables(config: od.Config) -> None:
             null_value=EMPTY_FLOAT,
             binning=(40, 0.0, 1.0),
             x_title="globalParT3 discriminant (Xbb vs QCD)",
-            aux={"inputs": {"FatJet.{pt,eta,phi,mass,globalParT3_Xbb,globalParT3_QCD,msoftdrop}"}},
+            aux={"inputs": {
+                "FatJet.{pt,eta,phi,mass,globalParT3_Xbb,globalParT3_QCD,msoftdrop}"}},
         )
         config.add_variable(
             name="FatJet0_globalParT3_discriminant_wide",
@@ -921,7 +922,8 @@ def add_variables(config: od.Config) -> None:
             null_value=EMPTY_FLOAT,
             binning=(80, 0.0, 2.0),
             x_title="globalParT3 discriminant (Xbb vs QCD)",
-            aux={"inputs": {"FatJet.{pt,eta,phi,mass,globalParT3_Xbb,globalParT3_QCD,msoftdrop}"}},
+            aux={"inputs": {
+                "FatJet.{pt,eta,phi,mass,globalParT3_Xbb,globalParT3_QCD,msoftdrop}"}},
         )
         config.add_variable(
             name="FatJet_globalParT3_discriminant1",
@@ -929,8 +931,10 @@ def add_variables(config: od.Config) -> None:
             null_value=EMPTY_FLOAT,
             binning=(40, 0.65, 1.0),
             x_title="globalParT3 discriminant (Xbb vs QCD)",
-            aux={"inputs": {"FatJet.{pt,eta,phi,mass,globalParT3_Xbb,globalParT3_QCD,msoftdrop}"}},
+            aux={"inputs": {
+                "FatJet.{pt,eta,phi,mass,globalParT3_Xbb,globalParT3_QCD,msoftdrop}"}},
         )
+
         def discriminant_expression(events):
             return (
                 ak.pad_none(events.FatJet, 1)[:, 0].globalParT3_Xbb / (
@@ -1121,16 +1125,23 @@ def add_variables(config: od.Config) -> None:
             # )
 
     # Barrel and endcap objects
-    barrelobj_expr = lambda events, obj, field, i: (
-        ak.fill_none(ak.pad_none(events[obj][abs(events[obj]["eta"]) < 1.3], i + 1)[field], EMPTY_FLOAT)[:, i]
-    )
-    endcapobj_expr = lambda events, obj, field, i: (
-        ak.fill_none(ak.pad_none(events[obj][abs(events[obj]["eta"]) >= 1.3], i + 1)[field], EMPTY_FLOAT)[:, i]
-    )
+    def barrelobj_expr(events, obj, field, i):
+        return (
+            ak.fill_none(ak.pad_none(
+                events[obj][abs(events[obj]["eta"]) < 1.3], i + 1)[field], EMPTY_FLOAT)[:, i]
+        )
 
-    dr_expr = lambda events, obj1, i, obj2, j: ak.fill_none(
-        ak.pad_none(events[obj1], i + 1)[:, i].delta_r(ak.pad_none(events[obj2], j + 1)[:, j]), EMPTY_FLOAT,
-    )
+    def endcapobj_expr(events, obj, field, i):
+        return (
+            ak.fill_none(ak.pad_none(
+                events[obj][abs(events[obj]["eta"]) >= 1.3], i + 1)[field], EMPTY_FLOAT)[:, i]
+        )
+
+    def dr_expr(events, obj1, i, obj2, j):
+        return ak.fill_none(
+            ak.pad_none(events[obj1], i + 1)[:, i].delta_r(
+                ak.pad_none(events[obj2], j + 1)[:, j]), EMPTY_FLOAT,
+        )
 
     config.add_variable(
         name="dr_jj",
@@ -1155,7 +1166,8 @@ def add_variables(config: od.Config) -> None:
         # the late binding issue
         config.add_variable(
             name=f"barrellep{i}_pt",
-            expression=lambda events, i=i: barrelobj_expr(events, "Lepton", "pt", i),
+            expression=lambda events, i=i: barrelobj_expr(
+                events, "Lepton", "pt", i),
             aux=dict(
                 inputs={"{Electron,Muon}.{pt,eta,phi,mass}"},
             ),
@@ -1166,7 +1178,8 @@ def add_variables(config: od.Config) -> None:
         )
         config.add_variable(
             name=f"endcaplep{i}_pt",
-            expression=lambda events, i=i: endcapobj_expr(events, "Lepton", "pt", i),
+            expression=lambda events, i=i: endcapobj_expr(
+                events, "Lepton", "pt", i),
             aux=dict(
                 inputs={"{Electron,Muon}.{pt,eta,phi,mass}"},
             ),
@@ -1233,7 +1246,8 @@ def add_variables(config: od.Config) -> None:
         )
         config.add_variable(
             name=f"lepton{i}_minipfreliso",
-            expression=lambda events, i=i: events.Lepton[:, i].miniPFRelIso_all,
+            expression=lambda events, i=i: events.Lepton[:,
+                                                         i].miniPFRelIso_all,
             aux=dict(
                 inputs={"{Electron,Muon}.{pt,eta,phi,mass,miniPFRelIso_all}"},
                 x_max=0.5,

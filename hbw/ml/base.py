@@ -5,6 +5,7 @@ First implementation of DNN for HH analysis, generalized (TODO)
 """
 
 from __future__ import annotations
+import logging
 
 from abc import abstractmethod
 from typing import Any
@@ -31,7 +32,6 @@ pickle = maybe_import("pickle")
 
 logger = law.logger.get_logger(__name__)
 
-import logging
 logger = logging.getLogger("luigi-interface")
 
 # patch, allowing user to fall back to old versions
@@ -78,14 +78,16 @@ class MLClassifierBase(MLModel):
     # Class for data loading and it's dependencies.
     data_loader = MLDatasetLoader
     # NOTE: we might want to use the data_loader.hyperparameter_deps instead
-    preml_params: set[str] = {"data_loader", "input_features", "train_val_test_split"}
+    preml_params: set[str] = {"data_loader",
+                              "input_features", "train_val_test_split"}
 
     # NOTE: we split each fold into train, val, test + do k-folding, so we have a 4-way split in total
     # TODO: test whether setting "test" to 0 is working
     train_val_test_split: tuple = (0.75, 0.15, 0.10)
     folds: int = 5
-    ensemble_size: int = 1  # number of models to train per fold (for ensembling)
-    ensemble_seed: int = 125125
+    # number of models to train per fold (for ensembling)
+    _default__ensemble_size: int = 1
+    _default__ensemble_seed: int = 125125
 
     # training-specific parameters. Only need to re-run training when changing these
     _default__class_factors: dict = {"st": 1, "tt": 1}
@@ -174,7 +176,8 @@ class MLClassifierBase(MLModel):
                     "classattribute in some base class to '_default__{param}'?",
                 )
             # set to requested value, fallback on "__default_{param}"
-            setattr(self, param, self.parameters.get(param, getattr(self, f"_default__{param}")))
+            setattr(self, param, self.parameters.get(
+                param, getattr(self, f"_default__{param}")))
 
         # check that all _default__ attributes are taken care of
         for attr in dir(self):
@@ -237,7 +240,8 @@ class MLClassifierBase(MLModel):
         Create a hash of the parameters that are used in the MLModel to determine the 'preml_store_name'.
         The preml_store_name is cached to ensure that it does not change during the lifetime of the object.
         """
-        preml_params = {param: self.parameters[param] for param in self.preml_params}
+        preml_params = {param: self.parameters[param]
+                        for param in self.preml_params}
         preml_store_name = law.util.create_hash(sorted(preml_params.items()))
         if hasattr(self, "_preml_store_name") and self._preml_store_name != preml_store_name:
             raise Exception(
@@ -279,17 +283,20 @@ class MLClassifierBase(MLModel):
         for p in self.process_insts:
             sub_process_class_factor = p.x("sub_process_class_factor", None)
             if sub_process_class_factor is None:
-                logger.warning(f"Process {p.name} has no 'sub_process_class_factor' aux; will be set to 1.")
+                logger.warning(
+                    f"Process {p.name} has no 'sub_process_class_factor' aux; will be set to 1.")
                 p.x.sub_process_class_factor = 1
             ml_id = p.x("ml_id", None)
             if ml_id is None:
-                logger.warning(f"Process {p.name} has no 'ml_id' aux; will be set to -1.")
+                logger.warning(
+                    f"Process {p.name} has no 'ml_id' aux; will be set to -1.")
                 p.x.ml_id = -1
 
         ml_ids = sorted(set(p.x.ml_id for p in self.process_insts) - {-1})
 
         if len(ml_ids) != len(self.train_nodes.keys()):
-            raise Exception(f"ml_ids {ml_ids} does not match number of requested train_nodes {self.train_nodes.keys()}")
+            raise Exception(
+                f"ml_ids {ml_ids} does not match number of requested train_nodes {self.train_nodes.keys()}")
 
         expected_id = 0
         while ml_ids:
@@ -299,7 +306,8 @@ class MLClassifierBase(MLModel):
                 expected_id += 1
                 continue
             else:
-                raise ValueError(f"Invalid combination of ml ids {set(p.x.ml_id for p in self.process_insts)}")
+                raise ValueError(
+                    f"Invalid combination of ml ids {set(p.x.ml_id for p in self.process_insts)}")
 
         logger.debug("ml_id_sanity_check passed")
 
@@ -319,7 +327,8 @@ class MLClassifierBase(MLModel):
 
         # setup processes for training
         # NOTE: this function needs to be called per config, but there are still some issues here.
-        prepare_ml_processes(self.config_inst, self.train_nodes, self.sub_process_class_factors)
+        prepare_ml_processes(self.config_inst, self.train_nodes,
+                             self.sub_process_class_factors)
         self.valid_ml_id_sanity_check()
 
         # setup variables
@@ -340,7 +349,8 @@ class MLClassifierBase(MLModel):
                     )
                     config_inst.add_variable(
                         name=f"rebinlogit_mlscore.{proc}",
-                        expression=lambda events, proc=proc: np.log(events.mlscore[proc] / (1 - events.mlscore[proc])),
+                        expression=lambda events, proc=proc: np.log(
+                            events.mlscore[proc] / (1 - events.mlscore[proc])),
                         null_value=-1,
                         binning=(40, -10., 10.),
                         x_title=f"logit({x_title})",
@@ -350,7 +360,8 @@ class MLClassifierBase(MLModel):
                     )
                     config_inst.add_variable(
                         name=f"logit_mlscore.{proc}",
-                        expression=lambda events, proc=proc: np.log(events.mlscore[proc] / (1 - events.mlscore[proc])),
+                        expression=lambda events, proc=proc: np.log(
+                            events.mlscore[proc] / (1 - events.mlscore[proc])),
                         null_value=-1,
                         binning=(1000, -2., 10.),
                         x_title=f"logit({x_title})",
@@ -365,7 +376,8 @@ class MLClassifierBase(MLModel):
                     )
                     config_inst.add_variable(
                         name=f"rebinned_logitbkg.{proc}",  # used in histProducer specificially accessing this name to set weight=1  # noqa E501
-                        expression=lambda events, proc=proc: np.log(events.mlscore[proc] / (1 - events.mlscore[proc])),
+                        expression=lambda events, proc=proc: np.log(
+                            events.mlscore[proc] / (1 - events.mlscore[proc])),
                         binning=[-2.0, 10.0],  # noqa E501
                         x_title="logit score rebinned",
                         aux={
@@ -374,7 +386,8 @@ class MLClassifierBase(MLModel):
                     )
                     config_inst.add_variable(
                         name=f"rebinned_logit3b.{proc}",  # used in histProducer specificially accessing this name to set weight=1   # noqa E501
-                        expression=lambda events, proc=proc: np.log(events.mlscore[proc] / (1 - events.mlscore[proc])),
+                        expression=lambda events, proc=proc: np.log(
+                            events.mlscore[proc] / (1 - events.mlscore[proc])),
                         # binning=[-2.0, 0.496, 0.94, 1.3000000000000003, 1.6360000000000001, 1.996, 2.3920000000000003, 2.824, 3.3520000000000003, 5.0920000000000005, 10.0],  # noqa E501
                         # binning = [-2.0, 0.7120000000000002, 1.2280000000000002, 1.612, 2.0200000000000005,
                         # 2.3680000000000003, 2.752, 3.6639999999999997, 4.192, 4.9, 10.0], ## Gatja 9 3b
@@ -389,7 +402,8 @@ class MLClassifierBase(MLModel):
                     )
                     config_inst.add_variable(
                         name=f"rebinned_logit4b.{proc}",  # used in histProducer specificially accessing this name to set weight=1  # noqa E501
-                        expression=lambda events, proc=proc: np.log(events.mlscore[proc] / (1 - events.mlscore[proc])),
+                        expression=lambda events, proc=proc: np.log(
+                            events.mlscore[proc] / (1 - events.mlscore[proc])),
                         # binning=[-2.0, 1.8040000000000003, 2.284, 2.6559999999999997, 2.9800000000000004, 3.3280000000000003, 3.724, 4.144, 4.708, 5.524, 10.0],  # noqa E501
                         # binning = [-2.0, 2.404, 2.8, 3.1000000000000005, 3.412, 3.7, 3.976, 4.36, 4.984, 6.052, 10.0], ## Gatja 9 4b
                         # binning = [-2.0, 2.128, 2.5600000000000005, 2.824, 3.112, 3.34, 3.604, 3.88, 4.18, 4.648000000000001, 10.0], ##Without gatja 4b corrected
@@ -455,7 +469,8 @@ class MLClassifierBase(MLModel):
         used_datasets = set()
         for i, proc in enumerate(self.processes):
             if not config_inst.has_process(proc):
-                raise Exception(f"Process {proc} not included in the config {config_inst.name}")
+                raise Exception(
+                    f"Process {proc} not included in the config {config_inst.name}")
 
             proc_inst = config_inst.get_process(proc)
             # NOTE: this info is accessible during training but probably not afterwards in other tasks
@@ -466,17 +481,20 @@ class MLClassifierBase(MLModel):
             # get datasets corresponding to this process
             dataset_insts = [
                 dataset_inst for dataset_inst in
-                get_datasets_from_process(config_inst, proc, strategy="all", only_first=False)
+                get_datasets_from_process(
+                    config_inst, proc, strategy="all", only_first=False)
             ]
 
             # store assignment of datasets and processes in the instances
             for dataset_inst in dataset_insts:
                 dataset_inst.x.ml_process = proc
-            proc_inst.x.ml_datasets = [dataset_inst.name for dataset_inst in dataset_insts]
+            proc_inst.x.ml_datasets = [
+                dataset_inst.name for dataset_inst in dataset_insts]
 
             # check that no dataset is used multiple times
             if datasets_already_used := used_datasets.intersection(dataset_insts):
-                raise Exception(f"{datasets_already_used} datasets are used for multiple processes")
+                raise Exception(
+                    f"{datasets_already_used} datasets are used for multiple processes")
             used_datasets |= set(dataset_insts)
         return used_datasets
 
@@ -488,7 +506,8 @@ class MLClassifierBase(MLModel):
         #     )
         # include all variables starting with 'mli_' to enable reusing MergeMLEvents outputs
         columns = {"mli_*"}
-        columns |= {f for f in self.input_features if f.startswith("gatja_output_")}
+        columns |= {
+            f for f in self.input_features if f.startswith("gatja_output_")}
         # TODO: switch to full event weight
         # TODO: this might not work with data, to be checked
         columns.add("process_id")
@@ -509,7 +528,8 @@ class MLClassifierBase(MLModel):
 
         # declare the main target
         if self.ensemble_size == 1:
-            target = task.target(f"mlmodel_f{task.branch}of{self.folds}", dir=True)
+            target = task.target(
+                f"mlmodel_f{task.branch}of{self.folds}", dir=True)
         else:
             target = task.target(
                 f"mlmodel_f{task.fold}of{self.folds}_e{task.branch_data['ensemble_member']}of{self.ensemble_size}",
@@ -573,7 +593,8 @@ class MLClassifierBase(MLModel):
         self.datasets(self.config_inst)
 
         input_files = input["model"]["preml"]["collection"]
-        input_files = law.util.merge_dicts(*[input_files[key] for key in input_files.keys()], deep=True)
+        input_files = law.util.merge_dicts(
+            *[input_files[key] for key in input_files.keys()], deep=True)
         fold_modus = "all" if self.folds == 1 else "all_except_evaluation_fold"
         train = DotDict(
             {proc_inst: MLProcessData(
@@ -598,7 +619,8 @@ class MLClassifierBase(MLModel):
         log_memory("loading validation data")
 
         # store input features as an output
-        output["mlmodel"].child("input_features.pkl", type="f").dump(self.input_features_ordered, formatter="pickle")
+        output["mlmodel"].child("input_features.pkl", type="f").dump(
+            self.input_features_ordered, formatter="pickle")
 
         return train, validation
 
@@ -613,11 +635,13 @@ class MLClassifierBase(MLModel):
         log_memory("start")
         # np.random.seed(1337)  # for reproducibility
         if self.ensemble_size > 1:
-            seed = (self.ensemble_seed + task.fold * self.ensemble_size + task.branch_data["ensemble_member"])
+            seed = (self.ensemble_seed + task.fold *
+                    self.ensemble_size + task.branch_data["ensemble_member"])
             tf.keras.utils.set_random_seed(seed)
 
         physical_devices = tf.config.list_physical_devices("GPU")
-        logger.warning(f"Found {len(physical_devices)} physical GPU devices: {physical_devices}")
+        logger.warning(
+            f"Found {len(physical_devices)} physical GPU devices: {physical_devices}")
         try:
             tf.config.experimental.set_memory_growth(physical_devices[0], True)
         except:
@@ -628,8 +652,10 @@ class MLClassifierBase(MLModel):
         train, validation = self.load_data(task, input, output)
 
         # hyperparameter bookkeeping
-        output["mlmodel"].child("parameters.yaml", type="f").dump(dict(self.parameters), formatter="yaml")
-        logger.info(f"Training will be run with the following parameters: \n{self.parameters}")
+        output["mlmodel"].child("parameters.yaml", type="f").dump(
+            dict(self.parameters), formatter="yaml")
+        logger.info(
+            f"Training will be run with the following parameters: \n{self.parameters}")
         #
         # model preparation
         #
@@ -694,7 +720,8 @@ class MLClassifierBase(MLModel):
         use_best_model = False  # TODO ML, hier auf True setzen?
 
         if len(events) == 0:
-            logger.warning(f"Dataset {task.dataset} is empty. No columns are produced.")
+            logger.warning(
+                f"Dataset {task.dataset} is empty. No columns are produced.")
             return events
 
         events = self.patch_events(events)
@@ -703,11 +730,13 @@ class MLClassifierBase(MLModel):
         for model in models:
             input_features_sanity_checks(self, model["input_features"])
 
-        process = task.dataset_inst.x("ml_process", task.dataset_inst.processes.get_first().name)
+        process = task.dataset_inst.x(
+            "ml_process", task.dataset_inst.processes.get_first().name)
         process_inst = task.config_inst.get_process(process)
         node_processes = list(self.train_nodes.keys())
 
-        ml_dataset = self.data_loader(self, process_inst, events, skip_mask=True)
+        ml_dataset = self.data_loader(
+            self, process_inst, events, skip_mask=True)
 
         # # store the ml truth label in the events
         # events = set_ak_column(
@@ -747,9 +776,11 @@ class MLClassifierBase(MLModel):
             for member in range(self.ensemble_size):
                 model = models[fold * self.ensemble_size + member]
                 # NOTE: the next line triggers some warning concering tf.function retracing
-                pred = ak.from_numpy(model.predict_on_batch(ml_dataset.features))
+                pred = ak.from_numpy(
+                    model.predict_on_batch(ml_dataset.features))
                 if len(pred[0]) != len(node_processes):
-                    raise Exception("Number of output nodes should be equal to number of processes")
+                    raise Exception(
+                        "Number of output nodes should be equal to number of processes")
                 predictions_by_member[member].append(pred)
                 # store predictions for each model
                 for j, proc in enumerate(node_processes):
@@ -766,13 +797,17 @@ class MLClassifierBase(MLModel):
         for member in range(self.ensemble_size):
             fold_predictions_by_member = predictions_by_member[member]
 
-            member_outputs = ak.where(ak.ones_like(fold_predictions_by_member[0]), -1, -1)
+            member_outputs = ak.where(ak.ones_like(
+                fold_predictions_by_member[0]), -1, -1)
 
             for fold in range(self.folds):
-                logger.info(f"Evaluation fold {fold}, ensemble member {member}")
+                logger.info(
+                    f"Evaluation fold {fold}, ensemble member {member}")
                 # reshape mask from N*bool to N*k*bool (TODO: simpler way?)
-                idx = ak.to_regular(ak.concatenate([ak.singletons(fold_indices == fold)] * len(node_processes), axis=1))
-                member_outputs = ak.where(idx, fold_predictions_by_member[fold], member_outputs)
+                idx = ak.to_regular(ak.concatenate(
+                    [ak.singletons(fold_indices == fold)] * len(node_processes), axis=1))
+                member_outputs = ak.where(
+                    idx, fold_predictions_by_member[fold], member_outputs)
 
             selected_predictions.append(member_outputs)
 
@@ -785,7 +820,8 @@ class MLClassifierBase(MLModel):
                 axis=1,
             )
 
-            events = set_ak_column(events, f"mlscore_members.{proc}", member_predictions)
+            events = set_ak_column(
+                events, f"mlscore_members.{proc}", member_predictions)
 
         # use the predictions from the first ensemble member for the final output
         outputs = selected_predictions[0]
@@ -873,7 +909,8 @@ class ExampleDNN(MLClassifierBase):
         from hbw.ml.tf_util import MultiDataset
 
         # with tf.device("CPU"):
-        tf_train = MultiDataset(data=train, batch_size=self.batchsize, kind="train")
+        tf_train = MultiDataset(
+            data=train, batch_size=self.batchsize, kind="train")
         tf_validation = tf.data.Dataset.from_tensor_slices(
             (validation.features, validation.target, validation.ml_weights),
         ).batch(self.batchsize)

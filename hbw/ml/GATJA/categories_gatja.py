@@ -28,7 +28,7 @@ for i in range(1, 9):  # For each of the 8 jets, define a categorizer for matche
 
     @cat_top.init
     def cat_top_init(self):
-        from hbw.production.ml_trih_inputs import (gatja_input_features)
+        from hbw.ml.GATJA.ml_trih_inputs_gatja import (gatja_input_features)
         self.inputs_prod = gatja_input_features
         self.uses.add(gatja_input_features)
 
@@ -40,7 +40,7 @@ for i in range(1, 9):  # For each of the 8 jets, define a categorizer for matche
 
     @cat_higgs.init
     def cat_higgs_init(self):
-        from hbw.production.ml_trih_inputs import (gatja_input_features)
+        from hbw.ml.GATJA.ml_trih_inputs_gatja import (gatja_input_features)
         self.inputs_prod = gatja_input_features
         self.uses.add(gatja_input_features)
 
@@ -52,7 +52,7 @@ for i in range(1, 9):  # For each of the 8 jets, define a categorizer for matche
 
     @cat_z.init
     def cat_z_init(self):
-        from hbw.production.ml_trih_inputs import (gatja_input_features)
+        from hbw.ml.GATJA.ml_trih_inputs_gatja import (gatja_input_features)
         self.inputs_prod = gatja_input_features
         self.uses.add(gatja_input_features)
 
@@ -61,12 +61,13 @@ for i in range(1, 9):  # For each of the 8 jets, define a categorizer for matche
         if not has_ak_column(events, f"jetTopMatched{i}"):
             events = self[self.inputs_prod](events, **kwargs)
         return events, (
-            has_score(events, i) & (events[f"jetTopMatched{i}"] == 0) & (events[f"jetHiggsMatched{i}"] == 0)
+            has_score(events, i) & (events[f"jetTopMatched{i}"] == 0) & (
+                events[f"jetHiggsMatched{i}"] == 0)
         )
 
     @cat_un.init
     def cat_un_init(self):
-        from hbw.production.ml_trih_inputs import (gatja_input_features)
+        from hbw.ml.GATJA.ml_trih_inputs_gatja import (gatja_input_features)
         self.inputs_prod = gatja_input_features
         self.uses.add(gatja_input_features)
 
@@ -75,12 +76,13 @@ for i in range(1, 9):  # For each of the 8 jets, define a categorizer for matche
         if not has_ak_column(events, f"jetTopMatched{i}"):
             events = self[self.inputs_prod](events, **kwargs)
         return events, (
-            has_score(events, i) & (events[f"jetTopMatched{i}"] == 0) & (events[f"jetHiggsMatched{i}"] == 0) & (events[f"jetZMatched{i}"] == 0)
+            has_score(events, i) & (events[f"jetTopMatched{i}"] == 0) & (
+                events[f"jetHiggsMatched{i}"] == 0) & (events[f"jetZMatched{i}"] == 0)
         )
 
     @cat_z_un.init
     def cat_z_un_init(self):
-        from hbw.production.ml_trih_inputs import (gatja_input_features)
+        from hbw.ml.GATJA.ml_trih_inputs_gatja import (gatja_input_features)
         self.inputs_prod = gatja_input_features
         self.uses.add(gatja_input_features)
 

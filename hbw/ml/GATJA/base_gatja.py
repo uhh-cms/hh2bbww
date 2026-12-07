@@ -37,6 +37,7 @@ def cosine_decay():
     if cosine_decay_class is not None:
         return cosine_decay_class
     import tensorflow as tf
+
     class WarmupCosineDecay(tf.keras.optimizers.schedules.LearningRateSchedule):
         def __init__(self, initial_lr, decay_steps, warmup_steps=5, warmup_lr=1e-9, name=None):
             super().__init__()
@@ -53,8 +54,10 @@ def cosine_decay():
         def __call__(self, step):
             step = tf.cast(step, tf.float32)
             warmup_steps = tf.cast(self.warmup_steps, tf.float32)
+
             def warmup():
                 return self.warmup_lr + (self.initial_lr - self.warmup_lr) * (step / warmup_steps)
+
             def decay():
                 return self.cosine(step - warmup_steps)
             return tf.cond(step < warmup_steps, warmup, decay)
@@ -76,8 +79,10 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
     preparation_producer_name = "gatja_prepml_bjet_lepton"
     _default__seed: int = 1
 
-    settings_parameters = MLClassifierBase.settings_parameters | {"seed"}
-    bookkeep_params = MLClassifierBase.bookkeep_params | {"seed"}
+    settings_parameters = MLClassifierBase.settings_parameters | {
+        "seed", "ensemble_size", "ensemble_seed"}
+    bookkeep_params = MLClassifierBase.bookkeep_params | {
+        "seed", "ensemble_size", "ensemble_seed"}
 
     store_name = "Test"
 
@@ -85,7 +90,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
     n_jets = 8
     padding_value = -10.0
 
-    _default__processes = ("hhh_4b2w_2l2nu_c30_d40", "tthh", "ttbb_custom", "tt_custom", "tth")
+    _default__processes = ("hhh_4b2w_2l2nu_c30_d40",
+                           "tthh", "ttbb_custom", "tt_custom", "tth")
 
     train_nodes = {
         "hhh_4b2w_2l2nu_c30_d40": {"ml_id": 0},
@@ -99,10 +105,15 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
     dataset_weight_power = 0.0
     weight_clip_percentile = None
 
-    train_val_test_split = (0.75, 0.15, 0.1)  # Testanteil wird bisher nicht separat verwendet
+    # Testanteil wird bisher nicht separat verwendet
+    train_val_test_split = (0.75, 0.15, 0.1)
     folds = 5
     fraction_processes = {"tt_custom": 1.0}
     _default__negative_weights = "handle"
+
+    # number of models to train per fold (for ensembling)
+    _default__ensemble_size: int = 1
+    _default__ensemble_seed: int = 125125
 
     _default__epochs = 500
     _default__batchsize = 360
@@ -222,7 +233,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
             if config_inst.has_tag(f"{self.cls_name}_called"):
                 continue
             add_gatja_scores_variables(config_inst, self.n_scores)
-            prepare_ml_processes(config_inst, self.train_nodes, self.sub_process_class_factors)
+            prepare_ml_processes(config_inst, self.train_nodes,
+                                 self.sub_process_class_factors)
             for i in range(self.n_scores):
                 name = f"gatja_output_{i}"
                 if name in config_inst.variables:
@@ -272,8 +284,11 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
 
     def build_inputs(self, df):
         Number = self.n_jets
-        stack = lambda fmt: np.stack(
-            [df[fmt.format(i)].to_numpy(dtype=np.float64) for i in range(1, Number + 1)], axis=1)
+
+        def stack(fmt):
+            return np.stack(
+                [df[fmt.format(i)].to_numpy(dtype=np.float64) for i in range(1, Number + 1)], axis=1,
+            )
 
         pt, phi = stack("jetPT{}"), stack("jetPhi{}")
         jet_mask = np.isfinite(pt) & (pt != self.padding_value) & (pt > 0)
@@ -296,13 +311,16 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
                     return fn(df[name[len(prefix):]].to_numpy(dtype=np.float64))
             return df[name].to_numpy(dtype=np.float64)
 
-        glob = np.stack([global_column(c) for c in self.event_global_cols], axis=1).astype(np.float32)
+        glob = np.stack([global_column(c)
+                        for c in self.event_global_cols], axis=1).astype(np.float32)
         return {"jets": jets, "jet_mask": jet_mask, "globals": glob}
 
     def label(self, df, jet_mask):
         slots = range(1, self.n_jets + 1)
-        higgs = np.stack([df[f"jetHiggsMatched{j}"].to_numpy(dtype=bool) for j in slots], axis=1)
-        top = np.stack([df[f"jetTopMatched{j}"].to_numpy(dtype=bool) for j in slots], axis=1)
+        higgs = np.stack([df[f"jetHiggsMatched{j}"].to_numpy(
+            dtype=bool) for j in slots], axis=1)
+        top = np.stack([df[f"jetTopMatched{j}"].to_numpy(
+            dtype=bool) for j in slots], axis=1)
         other = ~(higgs | top)
 
         labels = np.stack([higgs, top, other], axis=-1).astype(np.float32)
@@ -320,6 +338,7 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
 
     def apply_scaler_transformation(self, input, scalers, fit=False):
         no_trafo = set(self.No_scalar_trafo or ())
+
         def scale(data, cols, chain):
             data = data.astype(np.float64)
             selected = data[:, cols]
@@ -334,14 +353,18 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
             return data.astype(np.float32)
 
         mask = input["jet_mask"]
-        jet_columns = [i for i, n in enumerate(self.feature_names_jets()) if n not in no_trafo]
-        flat = scale(input["jets"][mask].astype(np.float64), jet_columns, scalers["jets"])
-        input["jets"] = self.flat_to_event_structure(flat.astype(np.float32), mask, fill=0.0)
+        jet_columns = [i for i, n in enumerate(
+            self.feature_names_jets()) if n not in no_trafo]
+        flat = scale(input["jets"][mask].astype(
+            np.float64), jet_columns, scalers["jets"])
+        input["jets"] = self.flat_to_event_structure(
+            flat.astype(np.float32), mask, fill=0.0)
 
         skip_trig = bool({"sin_phi", "cos_phi"} & no_trafo)
         global_columns = [i for i, name in enumerate(self.event_global_cols)
                           if not skip_trig or not name.startswith(("sin_", "cos_"))]
-        input["globals"] = scale(input["globals"], global_columns, scalers["globals"])
+        input["globals"] = scale(
+            input["globals"], global_columns, scalers["globals"])
         return input
 
     def build_weights(self, data, class_weight_vector=None, dataset_weights=None):
@@ -357,7 +380,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
         weights_btag_clip = np.clip(weights_btag, 0.0, None).astype(np.float64)
         for p in np.unique(process):
             selection = process == p
-            weights_btag_clip[selection] *= selection.sum() / weights_btag_clip[selection].sum()
+            weights_btag_clip[selection] *= selection.sum() / \
+                weights_btag_clip[selection].sum()
         weights_btag_clip_ = weights_btag_clip.astype(np.float32)
 
         if dataset_weights is None:
@@ -368,7 +392,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
             dataset_weights = dict(zip(processes, dataset_weights))
         processes, inverse = np.unique(process, return_inverse=True)
         weights_btag_clip_dataset_weights = weights_btag_clip_ * \
-            np.array([dataset_weights.get(p, 1.0) for p in processes], dtype=np.float32)[inverse]
+            np.array([dataset_weights.get(p, 1.0)
+                     for p in processes], dtype=np.float32)[inverse]
 
         if class_weight_vector is None:
             class_sums = (y.astype(np.float64) * np.asarray(weights_btag_clip_dataset_weights,
@@ -395,7 +420,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
     def make_model_gnn(
         self,
         embedding_dim: int = 128,
-        number_of_heads: int = 4,  # We consider 4 heads in the attention layer. This comes from the original gatja strucutre
+        # We consider 4 heads in the attention layer. This comes from the original gatja strucutre
+        number_of_heads: int = 4,
         ff_dim: int = 256,
         attn_dropout: float = 0.05,
         ff_dropout: float = 0.15,
@@ -421,8 +447,10 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
         class NeighborMax(layers.Layer):
             def call(self, inputs):
                 x, m = inputs
-                not_self = ops.logical_not(ops.eye(ops.shape(x)[1], dtype="bool"))
-                valid = ops.logical_and(ops.cast(m, "bool")[:, None, :], not_self[None])
+                not_self = ops.logical_not(
+                    ops.eye(ops.shape(x)[1], dtype="bool"))
+                valid = ops.logical_and(
+                    ops.cast(m, "bool")[:, None, :], not_self[None])
                 cand = ops.where(valid[..., None], x[:, None, :, :], -1e9)
                 has = ops.any(valid, axis=-1)[..., None]
                 return ops.where(has, ops.max(cand, axis=2), 0.0)
@@ -435,7 +463,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
             x = layers.LayerNormalization(name=f"{name}_ln")(x)
             return layers.Activation("gelu", name=f"{name}_gelu")(x)
 
-        def encoder_token(x, name):  # One encoder for all jets -> For each output vector entries at the same position have the same meaning
+        # One encoder for all jets -> For each output vector entries at the same position have the same meaning
+        def encoder_token(x, name):
             h = mlp(x, 256, f"{name}_proj1")
             h = layers.Concatenate(name=f"{name}_concat")([h, x])
             return mlp(h, embedding_dim, f"{name}_proj2")
@@ -448,7 +477,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
 
         # Jets and Global inputs are encoded seperatly -> They have different input features, therefore a seperat encoder is required
         jet_tokens = encoder_token(inputs["jets"], "jet")
-        glob_token = layers.Reshape((1, embedding_dim), name="glob_token")(encoder_token(inputs["globals"], "glob"))
+        glob_token = layers.Reshape((1, embedding_dim), name="glob_token")(
+            encoder_token(inputs["globals"], "glob"))
         x = layers.Concatenate(axis=1, name="tokens")([jet_tokens, glob_token])
         pair_mask = AttentionMask(name="pair_mask")(inputs["jet_mask"])
 
@@ -471,11 +501,14 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
             NeighborMax(name="max_neighbors")([jets_out, inputs["jet_mask"]]))
 
         rest = mlp(inputs["globals"], 256, "rest")
-        rest = layers.Concatenate(name="rest_concat")([rest, inputs["globals"]])
-        rest = layers.Dropout(head_dropout, name="rest_drop")(mlp(rest, 128, "rest_skip_connection"))
+        rest = layers.Concatenate(name="rest_concat")(
+            [rest, inputs["globals"]])
+        rest = layers.Dropout(head_dropout, name="rest_drop")(
+            mlp(rest, 128, "rest_skip_connection"))
         rest = layers.RepeatVector(n_jets, name="rest_to_jets")(rest)
 
-        fusion = layers.Concatenate(name="fusion_node_neigh_restInputs")([node, neigh, rest])
+        fusion = layers.Concatenate(
+            name="fusion_node_neigh_restInputs")([node, neigh, rest])
 
         h = fusion
         for i, units in enumerate(head_units, start=1):
@@ -485,7 +518,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
             h = layers.Dropout(head_dropout, name=f"head_drop_{i}")(h)
             h = layers.Concatenate(name=f"head_concat_{i}")([h, fusion])
 
-        out = layers.Dense(n_classes, activation="softmax", name="jet_class")(h)
+        out = layers.Dense(n_classes, activation="softmax",
+                           name="jet_class")(h)
         return keras.Model(inputs=inputs, outputs=out, name="Output_jetwise_classification")
 
     def compile_stage_one(self, model, n_train_events):
@@ -508,7 +542,8 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
         model.compile(
             optimizer=optimizer,
             loss=keras.losses.CategoricalCrossentropy(from_logits=False),
-            weighted_metrics=[keras.metrics.CategoricalAccuracy(name="accuracy")],
+            weighted_metrics=[
+                keras.metrics.CategoricalAccuracy(name="accuracy")],
         )
 
         optimizer.build(model.trainable_variables)
@@ -526,8 +561,10 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
         import keras
         from sklearn.preprocessing import MinMaxScaler, QuantileTransformer, RobustScaler
 
-        backup_dir = output["mlmodel"].child("load_from_backup", type="d").abspath
-        path_history = output["mlmodel"].child(f"history_fold{task.fold}.csv", type="f").abspath
+        backup_dir = output["mlmodel"].child(
+            "load_from_backup", type="d").abspath
+        path_history = output["mlmodel"].child(
+            f"history_fold{task.fold}.csv", type="f").abspath
         path_checkpoint = output["checkpoint"].abspath
         scaler_file = "event_scalers.pkl"
 
@@ -553,19 +590,25 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
         validation_mask = validation["jet_mask"]
 
         if mode == "new_training":
-            chain = lambda: [RobustScaler(), QuantileTransformer(random_state=self.seed + task.fold), MinMaxScaler()]
+            def chain():
+                return [RobustScaler(), QuantileTransformer(
+                    random_state=self.seed + task.fold), MinMaxScaler()]
             scalers = {"jets": chain(), "globals": chain()}
         else:
             with open(os.path.join(output["mlmodel"].abspath, scaler_file), "rb") as f:
                 scalers = pickle.load(f)
-        self.apply_scaler_transformation(train, scalers, fit=(mode == "new_training"))
+        self.apply_scaler_transformation(
+            train, scalers, fit=(mode == "new_training"))
         self.apply_scaler_transformation(validation, scalers, fit=False)
 
-        train_weights, class_weight_vector, dataset_weights = self.build_weights(train)
-        validation_weights, _, _ = self.build_weights(validation, class_weight_vector, dataset_weights)
+        train_weights, class_weight_vector, dataset_weights = self.build_weights(
+            train)
+        validation_weights, _, _ = self.build_weights(
+            validation, class_weight_vector, dataset_weights)
 
         x_train = {k: train[k] for k in ("jets", "jet_mask", "globals")}
-        x_validation = {k: validation[k] for k in ("jets", "jet_mask", "globals")}
+        x_validation = {k: validation[k]
+                        for k in ("jets", "jet_mask", "globals")}
         y_train, y_validation = train["labels"], validation["labels"]
         n_train_events = len(y_train)
         steps_per_epoch = int(np.ceil(n_train_events / self.batchsize))
@@ -628,36 +671,44 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
         )
 
         def history(epoch, logs):
-            df = pd.DataFrame([{"epoch": epoch, **{k: float(v) for k, v in logs.items()}}])
+            df = pd.DataFrame([{"epoch": epoch, **{k: float(v)
+                              for k, v in logs.items()}}])
             if os.path.exists(path_history) and os.path.getsize(path_history) > 0:
                 old = pd.read_csv(path_history)
-                df = pd.concat([old[old["epoch"] != epoch], df], ignore_index=True)
+                df = pd.concat([old[old["epoch"] != epoch], df],
+                               ignore_index=True)
             df.sort_values("epoch").to_csv(path_history + ".tmp", index=False)
             os.replace(path_history + ".tmp", path_history)
 
         def restore_parameters(model, epoch):
             # Restores ealy stopping and checkpoint from history -> Required when there is an break during the training and it needs to be resotred
             history = pd.read_csv(path_history)
-            history = history[history["epoch"] < epoch].drop_duplicates("epoch", keep="last").sort_values("epoch")
+            history = history[history["epoch"] < epoch].drop_duplicates(
+                "epoch", keep="last").sort_values("epoch")
             vals = history[self.monitor_metric].to_numpy()
-            i = int(vals.argmin() if self.monitor_mode == "min" else vals.argmax())
+            i = int(vals.argmin() if self.monitor_mode ==
+                    "min" else vals.argmax())
             best, best_epoch = float(vals[i]), int(history["epoch"].iloc[i])
 
             checkpoint_callback.best = best
             early_stopping_callback.best = best
             early_stopping_callback.best_epoch = best_epoch
             early_stopping_callback.wait = epoch - 1 - best_epoch
-            early_stopping_callback.best_weights = keras.models.load_model(path_checkpoint, compile=False).get_weights()
+            early_stopping_callback.best_weights = keras.models.load_model(
+                path_checkpoint, compile=False).get_weights()
 
         class Monitor(keras.callbacks.Callback):
             resumed = False
+
             def on_epoch_begin(self, epoch, logs=None):
                 if not self.resumed:
                     self.resumed = True
                     if epoch > 0:
                         restore_parameters(self.model, epoch)
+
             def on_epoch_end(self, epoch, logs=None):
-                logs["learning_rate"] = float(keras.ops.convert_to_numpy(self.model.optimizer.learning_rate))
+                logs["learning_rate"] = float(
+                    keras.ops.convert_to_numpy(self.model.optimizer.learning_rate))
                 history(epoch, logs)
 
         model.fit(
@@ -672,23 +723,30 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
                 Monitor(),
                 checkpoint_callback,
                 early_stopping_callback,
-                keras.callbacks.BackupAndRestore(backup_dir=backup_dir, save_freq="epoch", delete_checkpoint=False),
+                keras.callbacks.BackupAndRestore(
+                    backup_dir=backup_dir, save_freq="epoch", delete_checkpoint=False),
             ],
             verbose=2,
         )
 
-        hist = pd.read_csv(path_history).drop_duplicates("epoch", keep="last").sort_values("epoch")
+        hist = pd.read_csv(path_history).drop_duplicates(
+            "epoch", keep="last").sort_values("epoch")
         hist.to_csv(path_history, index=False)
         hist_dict = {c: hist[c].tolist() for c in hist.columns if c != "epoch"}
 
-        validation_prediction = model.predict(x_validation, batch_size=self.batchsize, verbose=0)[validation_mask]
+        validation_prediction = model.predict(
+            x_validation, batch_size=self.batchsize, verbose=0)[validation_mask]
         validation_label = y_validation[validation_mask]
-        validation_process = self.event_values_per_jet(validation["process"], validation_mask)
-        validation_weight = self.event_values_per_jet(validation["event_weight"], validation_mask).astype(np.float32)
+        validation_process = self.event_values_per_jet(
+            validation["process"], validation_mask)
+        validation_weight = self.event_values_per_jet(
+            validation["event_weight"], validation_mask).astype(np.float32)
 
-        weight_modes = {"weights": validation_weight, "unweighted": np.ones(len(validation_label), dtype=np.float32)}
+        weight_modes = {"weights": validation_weight, "unweighted": np.ones(
+            len(validation_label), dtype=np.float32)}
         plots = [("all", np.ones(len(validation_label), dtype=bool))]
-        plots += [(str(process), validation_process == process) for process in np.unique(validation_process)]
+        plots += [(str(process), validation_process == process)
+                  for process in np.unique(validation_process)]
 
         for name, selection in plots:
             tag = f"val_fold{task.fold}_{name}"
@@ -700,15 +758,18 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
             self.plot_roc(validation_label[selection], validation_prediction[selection],
                           validation_weight[selection], output, tag)
 
-        output["mlmodel"].child("history.pkl", type="f").dump(hist_dict, formatter="pickle")
-        self.plot_history(hist_dict, output, tag=f"val_fold{task.fold}_history")
+        output["mlmodel"].child("history.pkl", type="f").dump(
+            hist_dict, formatter="pickle")
+        self.plot_history(hist_dict, output,
+                          tag=f"val_fold{task.fold}_history")
 
         del x_train, x_validation, train, validation
         gc.collect()
 
     def get_outputs(self, events, outputs):
         for i in range(outputs.shape[1]):
-            events = set_ak_column(events, f"gatja_output_{i}", np.ascontiguousarray(outputs[:, i]))
+            events = set_ak_column(
+                events, f"gatja_output_{i}", np.ascontiguousarray(outputs[:, i]))
         return events
 
     def evaluate(self, task, events, models, fold_indices, events_used_in_training=True):
@@ -719,20 +780,24 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
         Number_output_values = Number_jets * Number_classes
         nets = [m["best_model" if use_best_model else "model"] for m in models]
 
-        df_all = pd.DataFrame({c: np.asarray(ak.to_numpy(events[c])) for c in sorted(self.input_features)})
+        df_all = pd.DataFrame(
+            {c: np.asarray(ak.to_numpy(events[c])) for c in sorted(self.input_features)})
         fold_np = np.asarray(ak.to_numpy(fold_indices), dtype=np.int64)
         allowed = df_all["bjetNumber"].to_numpy() >= 3
         pos_f = np.flatnonzero(allowed)
         df_f = df_all.loc[allowed].reset_index(drop=True)
         folds_f = fold_np[allowed]
 
-        outputs = np.full((len(events), Number_output_values), self.padding_value, dtype=np.float32)
+        outputs = np.full((len(events), Number_output_values),
+                          self.padding_value, dtype=np.float32)
         inp = self.build_inputs(df_f)
 
         for fold in range(self.folds):
             sel = folds_f == fold
-            d = self.apply_scaler_transformation({k: v[sel] for k, v in inp.items()}, models[fold]["scalers"])
-            prediction = nets[fold].predict(d, batch_size=self.batchsize, verbose=0)
+            d = self.apply_scaler_transformation(
+                {k: v[sel] for k, v in inp.items()}, models[fold]["scalers"])
+            prediction = nets[fold].predict(
+                d, batch_size=self.batchsize, verbose=0)
             mask = d["jet_mask"].astype(bool)
             prediction[~mask] = self.padding_value
             outputs[pos_f[sel]] = prediction.reshape(-1, Number_output_values)
@@ -747,16 +812,20 @@ class New_GATJA_Training(GATJAPlotting, MLClassifierBase):
         self.make_model_gnn()
         models = {}
         models["input_features"] = tuple(
-            target["mlmodel"].child("input_features.pkl", type="f").load(formatter="pickle"),
+            target["mlmodel"].child(
+                "input_features.pkl", type="f").load(formatter="pickle"),
         )
         with open(target["mlmodel"].child("parameters.yaml", type="f").fn) as f:
             models["parameters"] = yaml.load(f.read(), Loader=yaml.Loader)
         mldir = target["mlmodel"].abspath
-        cfgs = sorted(f for f in os.listdir(mldir) if f.startswith("gatja_config_fold") and f.endswith(".yaml"))
+        cfgs = sorted(f for f in os.listdir(mldir) if f.startswith(
+            "gatja_config_fold") and f.endswith(".yaml"))
         with open(os.path.join(mldir, cfgs[0])) as f:
             models["fold"] = int(yaml.load(f, Loader=yaml.Loader)["fold"])
-        models["model"] = tf.keras.models.load_model(target["mlmodel_file"].abspath, compile=False)
-        models["best_model"] = tf.keras.models.load_model(target["checkpoint"].abspath, compile=False)
+        models["model"] = tf.keras.models.load_model(
+            target["mlmodel_file"].abspath, compile=False)
+        models["best_model"] = tf.keras.models.load_model(
+            target["checkpoint"].abspath, compile=False)
         with open(target["mlmodel"].child("event_scalers.pkl", type="f").abspath, "rb") as f:
             models["scalers"] = pickle.load(f)
         return models
@@ -793,7 +862,7 @@ New_GATJA_Training_Baseline_Model_cw75_ds00_all100_wu05_pat100_ep500_lr3e5_discr
         "early_stopping_start_epoch": 25,
         "warmup_fraction": 0.05,
         "fraction_processes": {"tt_custom": 1.0, "ttbb_custom": 1.0, "tth": 1.0, "tthh": 1.0, "hhh_4b2w_2l2nu_c30_d40": 1.0},
-        "epochs": 500,
+        "_default__epochs": 500,
 
     },
 )

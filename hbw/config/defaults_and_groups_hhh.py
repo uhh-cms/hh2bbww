@@ -14,7 +14,7 @@ def set_dl_hhh_config_defaults_and_groups(config_inst):
 
     config_inst.x.process_groups = {
         # "d": ["hhh_4b2w_2l2nu_c30_d40", "tthh", "vhh_4b", "other", "h_other", "tth", "ttv", "vv", "w_lnu", "st", "dy", "ttb_custom", "tt2b_custom", "tt_bb_custom", "tt_custom"],  # noqa: E501
-        "dl0": ["hhh_4b2w_2l2nu_c30_d40", "tthh", "vhh_4b", "other", "h_other", "tth", "ttv", "vv", "w_lnu", "st", "dy", "ttb_custom", "tt2b_custom", "tt_bb_custom", "tt_custom"],  # noqa: E501
+        "dl0": ["hhh_4b2w_2l2nu_c30_d40", "tthh", "hh_other", "other", "h_other", "tth", "ttv", "vv", "w_lnu", "st", "dy", "ttb_custom", "tt2b_custom", "tt_bb_custom", "tt_custom"],  # noqa: E501
     }
     for proc, datasets in config_inst.x.dataset_names.items():
         def remove_generator(x):

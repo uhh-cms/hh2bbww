@@ -5,7 +5,6 @@ ML models using the MLClassifierBase and Mixins
 """
 
 from __future__ import annotations
-from hbw.production.ml_trih_inputs import GATJA_MODELS
 
 import law
 import json
@@ -385,9 +384,6 @@ Cat_3b_weighted = Cat_3b.derive("Cat_3b_weighted", cls_dict={
 Cat_3b_without_gatja = Cat_3b.derive("Cat_3b_without_gatja", cls_dict={
     "input_features": input_features["expanded_hhh_inputs"],
 })
-Cat_3b_opt_gatja = Cat_3b.derive("Cat_3b_opt_gatja", cls_dict={
-    "input_features": input_features["gatja_inputs_opt_3b"],
-})
 Cat_3b_test_tt_rate = Cat_3b.derive("Cat_3b_test_tt_rate", cls_dict={
     "preparation_producer_name": "prepml_tt_rate_eq3b",
 })
@@ -416,19 +412,6 @@ Cat_incl_best = Cat_incl.derive("Cat_incl_best", cls_dict={
     "learningrate": 0.00047347146205006644,
     "reduce_lr_patience": 6,
     "epochs": 100,
-})
-
-Cat_3b_weighted_V2 = Cat_3b.derive("Cat_3b_weighted_V2", cls_dict={
-    "sub_process_class_factors": {
-        "hhh_4b2w_2l2nu_c30_d40": 1,
-        "hhh_4b2w_2l2nu_c3m1_d40": 0.5,
-        # "tthh": 0.18,
-    },
-    "class_factors": {
-        "tthh": 1.,
-        "ttbb_custom": 1.,
-    },
-    "input_features": input_features["gatja_inputs_reduced"],
 })
 
 Cat_3b_best = Cat_3b.derive("Cat_3b_best", cls_dict={
@@ -484,29 +467,6 @@ Cat_4b = DenseClassifierDL.derive("Cat_4b", cls_dict={
     "training_configs": configs["2425"],
 })
 
-Cat_4b_weighted = Cat_4b.derive("Cat_4b_weighted", cls_dict={
-    "sub_process_class_factors": {
-        "hhh_4b2w_2l2nu_c3m1_d40": 0.5,   # all other hhh stay at 1
-    },
-    "class_factors": {
-        "tthh": 0.5,
-        "tth": 1,
-        "ttbb_custom": 0.25,
-    },
-    "batchsize": 900,   # must give 900 // 209 = 4
-})
-Cat_4b_weighted_V2 = Cat_4b.derive("Cat_4b_weighted_V2", cls_dict={
-    "sub_process_class_factors": {
-        "hhh_4b2w_2l2nu_c3m1_d40": 0.5,   # all other hhh stay at 1
-    },
-    "class_factors": {
-        "tthh": 1,
-        "tth": 1,
-        "ttbb_custom": 1,
-    },
-    "input_features": input_features["gatja_inputs_reduced"],
-    # "batchsize": 900,   # must give 900 // 209 = 4
-})
 
 Cat_4b_best = Cat_4b.derive("Cat_4b_best", cls_dict={
     "class_factors": {"hhh_signal": 2, "tthh": 3, "tth": 3, "ttbb_custom": 3},
@@ -534,9 +494,6 @@ Cat_4b_without_gatja = Cat_4b.derive("Cat_4b_without_gatja", cls_dict={
     "input_features": input_features["expanded_hhh_inputs"],
 })
 
-Cat_4b_opt_gatja = Cat_4b.derive("Cat_4b_opt_gatja", cls_dict={
-    "input_features": input_features["gatja_inputs_opt_4b"],
-})
 Cat_4b_test_tt_rate = Cat_4b.derive("Cat_4b_test_tt_rate", cls_dict={
     "preparation_producer_name": "prepml_tt_rate_geq4b",
 })
@@ -642,19 +599,6 @@ gatja_cut_4b = Cat_4b.derive("gatja_cut_4b", cls_dict={
 gatja_cut_bin = Bin.derive("gatja_cut_bin", cls_dict={
     "preparation_producer_name": "prepml_gatja_h1",
 })
-
-
-class Cat3bGatja(Cat_3b):
-    def training_producers(self, analysis_inst, requested_producers):
-        return ["event_weights", "hhh_dl_ml_inputs", "input_features_gatja"]
-
-
-for m in GATJA_MODELS:
-    Cat3bGatja.derive(f"Cat_3b_{m}", cls_dict={
-        "preparation_producer_name": f"prepml_eq3b_gatja_{m}",
-        "preparation_producer_in_ml_evaluation": True,
-        "input_features": input_features["gatja_inputs"],
-    })
 
 _hpo = json.loads(os.environ.get("HPO_SETTINGS", "{}"))
 Cat_3b_hpo = Cat_3b.derive("Cat_3b_hpo", cls_dict=_hpo)

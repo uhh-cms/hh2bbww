@@ -17,7 +17,7 @@ from hbw.production.gen_v import gen_v_boson
 from hbw.production.jets import njet_for_recoil
 from hbw.production.nlo_reweighting import nlo_reweighting
 from columnflow.production.cms.dy import gen_dilepton, recoil_corrected_met
-from hbw.production.gen_hbv_decay import gen_hbv_decay
+from hbw.production.gen_hbv_decay import gen_hbv_decay, gen_hhh_decay
 from columnflow.production.util import attach_coffea_behavior
 from hbw.ml.GATJA.ml_trih_inputs_gatja import jet_gen_matching_gatja
 
@@ -343,15 +343,23 @@ def test_data_post_init(self: Reducer, task: law.Task, **kwargs) -> None:
     uses={
         default,
         IF_MC(jet_gen_matching_gatja),
+        attach_coffea_behavior,
+        gen_hhh_decay,
+
     },
     produces={
         default,
         # jet_gen_matching_gatja,
         IF_MC(jet_gen_matching_gatja),
+        attach_coffea_behavior,
+        gen_hhh_decay,
     },
 )
 def default_hhh_gatja(self: Reducer, events: ak.Array, selection: ak.Array, task: law.Task, **kwargs) -> ak.Array:
     events = self[default](events, selection, task, **kwargs)
     if self.has_dep(jet_gen_matching_gatja):
         events = self[jet_gen_matching_gatja](events, **kwargs)
+    if self.has_dep(gen_hhh_decay):
+        events = self[attach_coffea_behavior](events, **kwargs)
+        events = self[gen_hhh_decay](events, **kwargs)
     return events

@@ -50,7 +50,6 @@ def create_hbw_analysis(
         "$CF_BASE/sandboxes/venv_columnar.sh",
         # "$CF_BASE/sandboxes/venv_ml_tf.sh",
         "$HBW_BASE/sandboxes/venv_ml_plotting.sh",
-        "$HBW_BASE/sandboxes/venv_ml_gatja_gpu.sh",
         "$HBW_BASE/sandboxes/venv_onnx.sh",
     ]
 
@@ -218,6 +217,7 @@ def create_hbw_analysis(
         "cf.CalibrateEvents", "cf.GetDatasetLFNs", "cf.SelectEvents", "cf.ReduceEvents")
     histogram_tasks = ("cf.CreateHistograms",
                        "cf.MergeHistograms", "cf.MergeShiftedHistograms")
+    skip_new_version_schema = ()
     known_parts = (
         # from cf
         "analysis", "task_family", "config", "configs", "dataset", "shift", "version",
@@ -265,14 +265,6 @@ def create_hbw_analysis(
         return store_parts
 
     def reorganize_parts(task, store_parts):
-        # NOTE: Custom move_to_end function sicne law updated
-        def move_to_end(d, key):
-            value = d.pop(key)
-            if d:
-                last_key = next(reversed(d))
-                d.insert_after(last_key, key, value)
-            else:
-                d[key] = value
         # check for unknown parts
         unknown_parts = set(store_parts.keys()) - set(known_parts)
         if unknown_parts:
@@ -374,16 +366,6 @@ def create_hbw_analysis(
         store_parts["shift"] = update_shift_name(task, store_parts["shift"])
         return store_parts
 
-    def gatja_production(task, store_parts):
-        """
-        Add the shift version to the store_parts.
-        This is used to distinguish between different versions of the same shift.
-
-        NOTE: we might want to do the same for shift_source in the future.
-        """
-        store_parts["task_family"] = "cf.ProduceColumns"
-        return store_parts
-
     def dataset_version(task, store_parts):
         """
         Add the dataset version to the store_parts.
@@ -402,22 +384,20 @@ def create_hbw_analysis(
 
     def hbw_parts(task, store_parts):
         name = task.task_family
-        if "hbw.ProduceColumnsTF" in name:
-            store_parts = gatja_production(task, store_parts)
         if name in software_tasks:
             return software_tasks_parts(task, store_parts)
         if name in shareable_analysis_tasks:
             store_parts = merged_analysis_parts(task, store_parts)
         if name in limited_config_shared_tasks:
             store_parts = limited_config_shared_parts(task, store_parts)
+        if name not in skip_new_version_schema:
+            store_parts = reorganize_parts(task, store_parts)
         if name in histogram_tasks and task.hist_producer:
             reuse_hist_producer(task, store_parts)
         if "dataset" in store_parts:
             store_parts = dataset_version(task, store_parts)
         if "shift" in store_parts:
             store_parts = shift_version(task, store_parts)
-        if "ProduceColumnsTF" in name:
-            store_parts
         return store_parts
 
     def pre_reducer_parts(task, store_parts):
@@ -430,11 +410,7 @@ def create_hbw_analysis(
         "hbw_parts": hbw_parts,
         "pre_reducer": pre_reducer_parts,
     }
-
     from hbw.analysis.hist_hooks import add_hist_hooks
-    from hbw.ml.GATJA.hist_hooks_gatja import add_matching_hist_hooks
     add_hist_hooks(analysis_inst)
-    # Required for matched/unmatched histograms in GATJA score plots
-    add_matching_hist_hooks(analysis_inst)
 
     return analysis_inst

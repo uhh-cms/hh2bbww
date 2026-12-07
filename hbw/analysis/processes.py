@@ -35,7 +35,7 @@ def modify_cmsdb_processes():
         ttbb_dl_2b, ttbb_sl_2b, ttbb_fh_2b,
         ttbb_dl_bb, ttbb_sl_bb, ttbb_fh_bb,
         hh_ggf_hbb_hzz_kl1_kt1, hh_vbf_hbb_hzz_kv1_k2v1_kl1,
-        hh_ggf_hbb_htt_kl1_kt1, hh_vbf_hbb_htt_kv1_k2v1_kl1,
+        hh_ggf_hbb_htt_kl1_kt1, hh_vbf_hbb_htt_kv1_k2v1_kl1, vhh_4b,
     )
 
     data.remove_process(data_met)
@@ -245,7 +245,7 @@ def modify_cmsdb_processes():
     )
     hh_other = create_parent_process(  # noqa: F841
         [hh_ggf_hbb_hzz_kl1_kt1, hh_vbf_hbb_hzz_kv1_k2v1_kl1,
-         hh_ggf_hbb_htt_kl1_kt1, hh_vbf_hbb_htt_kv1_k2v1_kl1],
+         hh_ggf_hbb_htt_kl1_kt1, hh_vbf_hbb_htt_kv1_k2v1_kl1, vhh_4b],
         name="hh_other",
         id=99993,
         label="HH (other)",
